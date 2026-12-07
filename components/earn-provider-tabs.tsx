@@ -9,7 +9,7 @@ import { OfferwallggPreview } from "./offerwallgg-preview";
 import { Badge } from "./fx/primitives";
 import { Icon } from "./fx/icon";
 
-type ProviderKey = "surveys" | "timewall" | "theoremreach" | "offerwallgg";
+type ProviderKey = "surveys" | "timewall" | "theoremreach" | "offerwallgg" | "moneyrain";
 
 interface EarnTab {
   key: ProviderKey;
@@ -31,6 +31,8 @@ const THEOREMREACH_TAB: EarnTab = {
 const OFFERWALLGG_PREVIEW_TAB: EarnTab = { key: "offerwallgg", label: "Offerwall.GG Preview", hash: "#offerwallgg" };
 const OFFERWALLGG_LIVE_TAB: EarnTab = { key: "offerwallgg", label: "Offerwall.GG", hash: "#offerwallgg" };
 
+const MONEYRAIN_TAB: EarnTab = { key: "moneyrain", label: "Paid ads", hash: "#paid-ads" };
+
 function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
   // The old empty AdGem tab is retired. Preserve existing #offers bookmarks.
   if (hash === "#offers") return tabs.some((t) => t.key === "offerwallgg") ? "offerwallgg" : "timewall";
@@ -48,8 +50,8 @@ function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
  * TimeWall is live for all authenticated users: its wall URL is minted
  * server-side per session and opened in a new tab.
  */
-export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean }) {
-  const TABS = useMemo(() => [BASE_TABS[0], ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []), BASE_TABS[1], ...(theoremreachLive ? [THEOREMREACH_TAB] : [])], [theoremreachLive, offerwallggPreview, offerwallggLive]);
+export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null }) {
+  const TABS = useMemo(() => [BASE_TABS[0], ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []), BASE_TABS[1], ...(theoremreachLive ? [THEOREMREACH_TAB] : []), ...(moneyRainLive ? [MONEYRAIN_TAB] : [])], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive]);
   const [selected, setSelected] = useState<ProviderKey>("surveys");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -103,8 +105,8 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
               onClick={() => select(t.key)}
               className={selected === t.key ? "selected" : ""}
             >
-              <Icon name={t.key === "surveys" || t.key === "theoremreach" ? "survey" : t.key === "timewall" ? "task" : "game"} size={18} />
-              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Little tasks, more possibilities"}</small></span>
+              <Icon name={t.key === "surveys" || t.key === "theoremreach" ? "survey" : (t.key === "timewall" || t.key === "moneyrain") ? "task" : "game"} size={18} />
+              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "moneyrain" ? "Short ads with small rewards" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Little tasks, more possibilities"}</small></span>
               <Icon name="chevron" size={17} />
             </button>
           ))}
@@ -155,6 +157,22 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
             <div className="section-title"><div><h2>{offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"}</h2><p>{offerwallggLive ? "Complete offers, surveys and games to earn rewards." : "Admin preview only. No rewards are credited."}</p></div></div>
             <OfferwallggPreview />
           </section>
+        ) : selected === "moneyrain" && moneyRainLive ? (
+          <section aria-label="Paid ads by MoneyRain" className="space-y-4">
+            <div className="section-title"><div>
+              <h2>Paid ads</h2>
+              <p>Watch short ads or claim a small hourly reward with MoneyRain. No surveys here.</p>
+            </div><Badge>MoneyRain</Badge></div>
+            <div className="surface muted-panel provider-unavailable">
+              <span className="provider-state-symbol" aria-hidden="true"><Icon name="task" size={30} /></span>
+              <p><strong>Small rewards, checked before they enter your balance.</strong></p>
+              <p className="muted">Freearn shares 50% of verified MoneyRain rewards. Pending rewards cannot be withdrawn. Fractions below a cent carry forward after approval.</p>
+              {moneyRainPending && <p aria-live="polite">Pending review: {moneyRainPending.count} · {moneyRainPending.share} USDT equivalent</p>}
+              <a className="text-link inline-flex min-h-[44px] items-center gap-2" href="/api/providers/moneyrain/wall" target="_blank" rel="noopener noreferrer">
+                Open MoneyRain <Icon name="external" size={17} />
+              </a>
+            </div>
+          </section>
         ) : selected === "timewall" ? (
           <section aria-label="TimeWall" className="space-y-4">
             <div className="section-title">
@@ -200,6 +218,13 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
             </span>
             <Icon name="external" size={17} />
           </button>
+          {moneyRainLive && (
+            <button onClick={() => select("moneyrain")}>
+              <span className="partner-monogram">M</span>
+              <span><strong>Watch short ads</strong><span>MoneyRain · Manual reward review</span></span>
+              <Icon name="external" size={17} />
+            </button>
+          )}
           {theoremreachLive && (
             <button onClick={() => select("theoremreach")}>
               <span className="partner-monogram">T</span>

@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { moneyRainReviewReady } from "@/lib/providers/moneyrain/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,6 +47,7 @@ export default async function AdminPage() {
       <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
       <Link href="/admin/control-center" className="inline-flex min-h-[44px] items-center rounded-full bg-[#d9f1e9] px-6 py-3 font-semibold text-[#08675f]">Open Control Center →</Link>
       <Link href="/admin/users-and-earnings" className="inline-flex min-h-[44px] items-center rounded-full border px-6 py-3 font-semibold">Users &amp; earnings →</Link>
+      {moneyRainReviewReady(headers().get("host")) && process.env.MONEYRAIN_REVIEW_QUEUE_ENABLED === "true" && <Link href="/admin/moneyrain" className="inline-flex min-h-[44px] items-center rounded-full border px-6 py-3 font-semibold">MoneyRain reviews →</Link>}
       <p className="text-sm text-muted-foreground">
         {stats ? "Latest 500 CPX audit events, not lifetime financial totals. Use Control Center for credit-backed financial reporting." : "Database is not configured — showing placeholders, not metrics."}
       </p>

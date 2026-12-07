@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { getMoneyRainPending, moneyRainWallConfig } from "@/lib/providers/moneyrain/server";
 import { EarnProviderTabs } from "@/components/earn-provider-tabs";
 import { DemoBrowser } from "@/components/demo-browser";
 import { SectionHeading } from "@/components/fx/primitives";
@@ -22,6 +24,8 @@ export default async function EarnPage() {
   const theoremreachLive = isTheoremreachWallEnabledForUser(user?.id ?? null);
   const offerwallggLive = isOfferwallggLiveEnabled();
   const offerwallggPreview = !offerwallggLive && isAdminEmail(user?.email) && isOfferwallggPreviewEnabled();
+  const moneyRainLive = Boolean(user && process.env.MONEYRAIN_WALL_ENABLED === "true" && moneyRainWallConfig(headers().get("host")));
+  const moneyRainPending = user && moneyRainLive ? await getMoneyRainPending(user.id).catch(() => null) : null;
   const showDemo = isMockAllowed();
 
   return (
@@ -37,7 +41,7 @@ export default async function EarnPage() {
         <div><span>02</span><p>Know the details.<small>Check rewards and requirements.</small></p></div>
         <div><span>03</span><p>Make it count.<small>Rewards wait for provider confirmation.</small></p></div>
       </div>
-      <EarnProviderTabs cpxLive={cpxLive} theoremreachLive={theoremreachLive} offerwallggPreview={offerwallggPreview} offerwallggLive={offerwallggLive} />
+      <EarnProviderTabs cpxLive={cpxLive} theoremreachLive={theoremreachLive} offerwallggPreview={offerwallggPreview} offerwallggLive={offerwallggLive} moneyRainLive={moneyRainLive} moneyRainPending={moneyRainPending} />
 
       {showDemo && <DemoBrowser />}
     </div>
