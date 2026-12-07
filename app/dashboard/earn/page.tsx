@@ -24,7 +24,7 @@ export default async function EarnPage() {
   const theoremreachLive = isTheoremreachWallEnabledForUser(user?.id ?? null);
   const offerwallggLive = isOfferwallggLiveEnabled();
   const offerwallggPreview = !offerwallggLive && isAdminEmail(user?.email) && isOfferwallggPreviewEnabled();
-  const moneyRainLive = Boolean(user && moneyRainWallConfig(headers().get("host")));
+  const moneyRainLive = Boolean(user && process.env.MONEYRAIN_WALL_ENABLED === "true" && moneyRainWallConfig(headers().get("host")));
   const moneyRainPending = user && moneyRainLive ? await getMoneyRainPending(user.id).catch(() => null) : null;
   const showDemo = isMockAllowed();
 
