@@ -937,3 +937,9 @@ html :focus-visible {
   font-size: 10px;
 }
 .app-shell .main-content>.motion-root{animation:workspace-arrive .24s cubic-bezier(.2,.8,.2,1)}@keyframes workspace-arrive{from{opacity:.7;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.app-shell .main-content>.motion-root{animation:none}}
+
+/* Netlify injects its badge in production; keep the motion control reachable. */
+body:has(#nl-badge-frame) .motion-switch {
+  left: max(14px, env(safe-area-inset-left));
+  right: auto;
+}
