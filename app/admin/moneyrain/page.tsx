@@ -1,3 +1,5 @@
+import { ThemeControl } from "@/components/theme-controls";
+import Link from "next/link";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -23,7 +25,8 @@ export default async function MoneyRainAdmin({searchParams}:{searchParams?:{resu
     .select("view_id,ad_type,gross_units,state,received_at,moneyrain_identities(user_id)")
     .eq("state","pending").order("received_at",{ascending:true}).limit(75);
   const message=searchParams?.result && Object.hasOwn(messages,searchParams.result) ? messages[searchParams.result] : null;
-  return <main className="container space-y-6 p-6">
+  return <main className="container admin-workspace moneyrain-workspace space-y-6 p-6">
+    <nav className="operations-heading" aria-label="Admin navigation"><Link href="/admin" className="text-link">← Admin workspace</Link><ThemeControl /></nav>
     <h1 className="text-2xl font-bold">MoneyRain rewards</h1>
     <p>Match each view ID and its publisher amount to MoneyRain. Approve only after reconciling the received publisher payment; this confirms a balance credit, not a withdrawal.</p>
     {!release && <p>Approval is disabled. Pending rewards cannot be moved into a Freearn balance.</p>}

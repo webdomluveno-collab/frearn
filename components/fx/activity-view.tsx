@@ -59,7 +59,7 @@ export function ActivityView({
     <>
       <SectionHeading
         eyebrow="NOTHING LOST IN THE DETAILS"
-        title="Your little wins. The full story."
+        title="Every reward has a story."
         description="Confirmed, pending, or changed — every update stays in view."
       >
         <Button variant="secondary" onClick={exportCsv} disabled={filtered.length === 0}>

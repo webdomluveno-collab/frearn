@@ -1,0 +1,20 @@
+Freearn product redesign — December 8, 2026
+Branch: codex/freearn-product-redesign
+Parent: origin/main at 5879c246d11ec5796b508319f611a140897c621e
+Runtime: Node 24.22.3
+
+PASS npm test -- --maxWorkers=2 — 55 files, 660 tests
+PASS npm run typecheck -- --incremental false
+PASS npm run lint — no warnings/errors
+PASS disconnected npm run build — all 41 pages generated; server routes retained
+PASS git diff --check
+PASS protected source/dependency comparison against baseline
+PASS Axe: 96 public/component combinations, zero violations
+PASS expanded future-loyalty disclosure: 2 themes, zero violations
+PASS responsive sweep: 36 combinations at 320/768/1024, zero document overflow
+PASS production-server landing/login smoke in both themes; zero errors/violations/overflow
+PASS theme persistence after reload and keyboard planned-share slider
+PASS signed-out dashboard redirects and admin 404
+
+Financial/provider/auth services were disconnected during browser QA.
+No database migrations, real financial transactions, deployment, push or production merge.

@@ -1,0 +1,15 @@
+
+> frearn@0.1.0 test
+> vitest run --maxWorkers=2
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/macpro/surveys-prod
+
+
+ Test Files  55 passed (55)
+      Tests  660 passed (660)
+   Start at  14:53:32
+   Duration  50.02s (transform 5.35s, setup 6.10s, import 11.44s, tests 50.91s, environment 14.60s)

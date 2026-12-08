@@ -1,0 +1,193 @@
+[
+  {
+    "route": "/",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "route": "/login",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "route": "/register",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "dashboard-funded",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "earn",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "wallet-form",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "wallet-review",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "activity-funded",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "settings",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "profile",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "admin-control-center",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "fixture": "admin-users",
+    "width": 320,
+    "overflow": false
+  },
+  {
+    "route": "/",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "route": "/login",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "route": "/register",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "dashboard-funded",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "earn",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "wallet-form",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "wallet-review",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "activity-funded",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "settings",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "profile",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "admin-control-center",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "fixture": "admin-users",
+    "width": 768,
+    "overflow": false
+  },
+  {
+    "route": "/",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "route": "/login",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "route": "/register",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "dashboard-funded",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "earn",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "wallet-form",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "wallet-review",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "activity-funded",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "settings",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "profile",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "admin-control-center",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "fixture": "admin-users",
+    "width": 1024,
+    "overflow": false
+  },
+  {
+    "sliderKeyboardValue": "71"
+  },
+  {
+    "expandedFuture": "light",
+    "violations": []
+  },
+  {
+    "expandedFuture": "dark",
+    "violations": []
+  }
+]

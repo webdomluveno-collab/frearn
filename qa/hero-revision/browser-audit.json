@@ -1,0 +1,53 @@
+{
+  "errors": [],
+  "states": [
+    {
+      "width": 1440,
+      "theme": "light",
+      "imageLoaded": true,
+      "copyPresent": true,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 1440,
+      "theme": "dark",
+      "imageLoaded": true,
+      "copyPresent": true,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "imageLoaded": true,
+      "copyPresent": true,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "imageLoaded": true,
+      "copyPresent": true,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 320,
+      "theme": "light",
+      "imageLoaded": true,
+      "copyPresent": true,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 320,
+      "theme": "dark",
+      "imageLoaded": true,
+      "copyPresent": true,
+      "overflow": false,
+      "violations": []
+    }
+  ]
+}

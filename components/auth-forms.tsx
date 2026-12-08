@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/fx/primitives";
 import { Brand } from "@/components/fx/brand";
 import { Icon } from "@/components/fx/icon";
-import { MomentArt } from "@/components/fx/moment-art";
+import Image from "next/image";
+import { ThemeControl } from "@/components/theme-controls";
 import styles from "./auth-forms.module.css";
 import { NATIVE_CRYPTO_NAMES, PAYOUT_RULES } from "@/lib/withdrawals";
 import { centsToUsd } from "@/lib/money";
@@ -23,20 +24,21 @@ function AuthShell({ title, sub, children }: { title: string; sub: string; child
       <aside className="auth-brand-panel">
         <Brand />
         <div className="auth-brand-story">
-          <span className="eyebrow">LITTLE MOMENTS. REAL POSSIBILITIES.</span>
-          <h2>A little time.<br />A little <span>more.</span></h2>
+          <span className="eyebrow">GOOD THINGS START WITH A LITTLE CURIOSITY.</span>
+          <h2>YOUR TIME.<br /><span>YOUR NEXT<br/>GOOD THING.</span></h2>
           <p>Discover surveys and offers. Choose what fits your day.</p>
           <div className={styles.benefits}>
             <span><Icon name="wallet" size={17} />Cash out from just {centsToUsd(PAYOUT_RULES.revolut.minimumCents)} with Revolut.</span>
             <span><Icon name="check" size={17} />Native crypto from {centsToUsd(PAYOUT_RULES.cfx.minimumCents)}: {NATIVE_CRYPTO_NAMES}</span>
             <small>Manual review comes first. Payout timing can vary.</small>
           </div>
-          <MomentArt compact />
+          <div className="auth-world"><Image src="/brand/discovery-world-small.webp" alt="An original world of games, surveys and discovery" width={620} height={620} sizes="(max-width: 750px) 0px, 42vw"/></div>
         </div>
         <span className="auth-brand-footer">At your pace. On your terms.</span>
       </aside>
       <main id="auth-main" className="auth-form-panel">
         <header className="auth-topbar">
+          <ThemeControl />
           <div className="auth-mobile-brand">
             <Brand />
           </div>
@@ -155,7 +157,7 @@ export function LoginForm() {
   }
 
   return (
-    <AuthShell title="A little more starts here." sub="Good to see you again. Pick up where you left off.">
+    <AuthShell title="Welcome back." sub="Good to see you again. Pick up where you left off.">
       {!configured && <NotConfigured />}
       <form className="form-stack" onSubmit={submit}>
         <div className="field">
@@ -261,7 +263,7 @@ export function RegisterForm() {
   }
 
   return (
-    <AuthShell title="Your first little win awaits." sub="Make a little more of the time you already have.">
+    <AuthShell title="Make a little more of today." sub="Make a little more of the time you already have.">
       {!configured && <NotConfigured />}
       <form className="form-stack" onSubmit={submit}>
         <div className="field">

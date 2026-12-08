@@ -1,3 +1,4 @@
+import { ThemeControl } from "@/components/theme-controls";
 import { headers } from "next/headers";
 import { moneyRainReviewReady } from "@/lib/providers/moneyrain/server";
 import type { Metadata } from "next";
@@ -43,8 +44,8 @@ export default async function AdminPage() {
       ];
 
   return (
-    <div className="container space-y-6 py-10">
-      <h1 className="text-2xl font-bold tracking-tight">Admin</h1>
+    <div className="container admin-workspace space-y-6 py-10">
+      <div className="operations-heading"><div><span className="eyebrow">FREEARN / OPERATIONS</span><h1>Admin workspace</h1><p className="muted">A clear view of activity. A considered approach to every request.</p></div><ThemeControl /></div>
       <Link href="/admin/control-center" className="inline-flex min-h-[44px] items-center rounded-full bg-[#d9f1e9] px-6 py-3 font-semibold text-[#08675f]">Open Control Center →</Link>
       <Link href="/admin/users-and-earnings" className="inline-flex min-h-[44px] items-center rounded-full border px-6 py-3 font-semibold">Users &amp; earnings →</Link>
       {moneyRainReviewReady(headers().get("host")) && process.env.MONEYRAIN_REVIEW_QUEUE_ENABLED === "true" && <Link href="/admin/moneyrain" className="inline-flex min-h-[44px] items-center rounded-full border px-6 py-3 font-semibold">MoneyRain reviews →</Link>}

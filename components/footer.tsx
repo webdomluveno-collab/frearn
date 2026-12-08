@@ -1,3 +1,4 @@
+import { TelegramLink } from "./community";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Brand } from "./fx/brand";
@@ -11,6 +12,7 @@ export function Footer() {
         © {year} {siteConfig.name} · {siteConfig.tagline}
       </span>
       <div>
+        <TelegramLink>Telegram community</TelegramLink>
         <Link href="/login">Log in</Link>
         <Link href="/faq">FAQ</Link>
         <Link href="/earn-money-online-india">Earn in India</Link>

@@ -28,7 +28,7 @@ function capture(name:string,html:string){
   mkdirSync(dir,{recursive:true});writeFileSync(`${dir}/${name}.fragment.html`,html);
 }
 const summary={availableCents:10,pendingCents:0,lifetimeCents:10,reservedCents:0};
-function shell(children:React.ReactNode){return <FxAppShell email="a-very-long-account-name-for-layout-checks@example.com" initial="A" availableCents={10}>{children}</FxAppShell>;}
+function shell(children:React.ReactNode, availableCents = 10){return <FxAppShell email="a-very-long-account-name-for-layout-checks@example.com" initial="A" availableCents={availableCents}>{children}</FxAppShell>;}
 describe("production screens render their actual ledger inputs",()=>{
   it("dashboard empty state contains no fabricated rewards",async()=>{
     mocks.path="/dashboard";mocks.ledger.mockResolvedValue([]);
@@ -44,7 +44,7 @@ describe("production screens render their actual ledger inputs",()=>{
   });
   it("wallet form and long Solana address fit the actual production components",()=>{
     mocks.path="/dashboard/wallet";
-    const view=render(shell(<WalletView txns={[]} summary={{...summary,availableCents:100,lifetimeCents:100}} withdrawals={[]}/>));
+    const view=render(shell(<WalletView txns={[]} summary={{...summary,availableCents:100,lifetimeCents:100}} withdrawals={[]}/>,100));
     fireEvent.click(screen.getByRole("button",{name:"Withdraw rewards"}));fireEvent.click(screen.getByRole("button",{name:"USDC (Solana)"}));
     const address="7".repeat(44);fireEvent.change(screen.getByLabelText("Solana wallet address"),{target:{value:address}});
     expect(screen.getByLabelText("Solana wallet address")).toHaveValue(address);
@@ -72,11 +72,11 @@ describe("production screens render their actual ledger inputs",()=>{
       {id:"hold",userId:"verified",type:"withdrawal",status:"pending",amountCents:-100,description:"Withdrawal request",idempotencyKey:"qa-hold",createdAt:new Date().toISOString()},
     ];
     mocks.path="/dashboard";mocks.ledger.mockResolvedValue(txns);
-    const page=await DashboardOverview();const html=renderToStaticMarkup(shell(page));
+    const page=await DashboardOverview();const html=renderToStaticMarkup(shell(page,34467));
     expect(html).toContain("$344.67");expect(html).toContain("$9.87");expect(html).toContain("$345.67");
     capture("dashboard-funded",html);
     mocks.path="/dashboard/transactions";capture("activity-funded",renderToStaticMarkup(shell(<ActivityView txns={txns}/>)));
-    mocks.path="/dashboard/wallet";capture("wallet-funded",renderToStaticMarkup(shell(<WalletView txns={txns} summary={summarizeLedger(txns)} withdrawals={[]}/>)));
+    mocks.path="/dashboard/wallet";capture("wallet-funded",renderToStaticMarkup(shell(<WalletView txns={txns} summary={summarizeLedger(txns)} withdrawals={[]}/>,34467)));
   });
 
 });

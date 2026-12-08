@@ -1,5 +1,7 @@
 # Freearn (freearn.online)
 
+Current presentation: **Possibility Playground (V2)**. See [creative direction and protected boundaries](docs/PRODUCT_REINVENTION_V2.md), [artwork and prompt](docs/REINVENTION_ASSETS.md), and [visual verification](qa/reinvention-v2/README.md). V1 is recoverable at tag `codex/freearn-redesign-v1-snapshot`. Shared V2 primitives live in `app/fx/consumer.css`.
+
 Global rewards platform — pre-launch MVP. Earn by completing surveys (later: offers, games, research, app testing, microtasks). Transparent rewards, ledger-based wallet, provider-neutral architecture.
 
 > Brand, logo, colors, metadata, support email, and domain are centralized in `config/site.ts` (+ CSS tokens in `app/globals.css`). No other file should hardcode them.

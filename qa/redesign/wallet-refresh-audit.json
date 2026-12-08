@@ -1,0 +1,122 @@
+[
+  {
+    "name": "wallet-form",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-form",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-form",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-form",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  }
+]

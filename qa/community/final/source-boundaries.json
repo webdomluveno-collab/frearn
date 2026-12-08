@@ -1,0 +1,31 @@
+{
+  "baseline": "43c2fa6",
+  "protectedPaths": [
+    "app/api",
+    "app/auth",
+    "lib/auth",
+    "lib/db",
+    "lib/providers",
+    "lib/wallet",
+    "lib/money.ts",
+    "lib/withdrawals.ts",
+    "database",
+    "supabase",
+    "middleware.ts",
+    "config",
+    "package.json",
+    "package-lock.json",
+    ".env.example"
+  ],
+  "changedProtectedFiles": [],
+  "frontendDeclarationsComparedIgnoringWhitespace": {
+    "authLogin": true,
+    "authRegister": true,
+    "authForgot": true,
+    "authReset": true,
+    "withdrawalForm": true,
+    "walletDataAndGates": true,
+    "providerSelectionAndGates": true,
+    "dashboardData": true
+  }
+}

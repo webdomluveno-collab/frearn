@@ -1,15 +1,17 @@
+import { CommunityInvitation } from "@/components/community-invitation";
 import Link from "next/link";
+import Image from "next/image";
+import { BalanceOverview } from "@/components/fx/balance-overview";
+import { ActivityScene } from "@/components/fx/activity-scene";
 import { getSessionUser } from "@/lib/auth/server";
 import { getMyLedger } from "@/lib/db/wallet";
 import { summarizeLedger } from "@/lib/wallet/ledger";
 import { centsToUsd } from "@/lib/money";
 import { PAYOUT_RULES } from "@/lib/withdrawals";
-import { siteConfig } from "@/config/site";
 import { displayName, toFxTransaction, weekBuckets } from "@/lib/fx";
 import { getSurveyWall } from "@/lib/providers";
 import { ButtonLink } from "@/components/fx/primitives";
 import { Icon } from "@/components/fx/icon";
-import { OpportunityArt } from "@/components/fx/opportunity-art";
 import { TallyMark } from "@/components/fx/tally";
 import { TransactionList } from "@/components/fx/transactions";
 
@@ -28,53 +30,76 @@ export default async function DashboardOverview() {
     <>
       <div className="today-heading">
         <div>
-          <span className="eyebrow">TODAY ON FREEARN</span>
-          <h1>{fresh ? `Your first mark, ${name}.` : `Take it from here, ${name}.`}</h1>
+          <span className="eyebrow">YOUR CORNER OF FREEARN</span>
+          <h1>
+            {fresh
+              ? `Hey ${name}. Let’s find your thing.`
+              : `Welcome back, ${name}.`}
+          </h1>
         </div>
         <span className="today-issue">
-          YOUR TIME
+          AT YOUR PACE.
           <br />
-          <b>ADDS UP.</b>
+          <b>ON YOUR TERMS.</b>
           <TallyMark size={36} />
         </span>
       </div>
-      <section className="dashboard-money" aria-label="Your balances">
-        <div className="balance-card">
-          <span className="eyebrow"><Icon name="wallet" size={17} />AVAILABLE TO WITHDRAW</span>
-          <strong className="balance-amount">{centsToUsd(s.availableCents)} <small>USD</small></strong>
-          <p>Confirmed rewards. Ready for your next little move.</p>
-          <div className="balance-actions">
-            <ButtonLink href="/dashboard/wallet" variant="lime">
-              {s.availableCents < siteConfig.withdrawalsFromCents
-                ? `Withdraw from ${centsToUsd(siteConfig.withdrawalsFromCents)}`
-                : "Withdraw rewards"}
-              <Icon name="external" size={17} />
+      <section className="dashboard-feature" data-reveal>
+        <div className="dashboard-discovery">
+          <div className="dashboard-discovery-copy">
+            <span className="eyebrow">
+              A LITTLE CURIOSITY. A NEW POSSIBILITY.
+            </span>
+            <h2>
+              FIND YOUR
+              <br />
+              NEXT THING.
+            </h2>
+            <p>
+              Survey, game or task? There’s more than one way to make your spare
+              time yours.
+            </p>
+            <ButtonLink href="/dashboard/earn">
+              Explore Earn <Icon name="external" size={17} />
             </ButtonLink>
-            <ButtonLink href="/dashboard/earn" variant="ghost">Explore Earn <Icon name="chevron" size={17} /></ButtonLink>
           </div>
-          <div className="balance-decoration" aria-hidden="true"><i /><i /><i /></div>
+          <Image
+            src="/brand/discovery-world-small.webp"
+            alt=""
+            width={620}
+            height={620}
+            sizes="(max-width: 600px) 70vw, 35vw"
+            className="dashboard-world"
+          />
         </div>
-        <div className="balance-summary">
-          <div className="summary-card summary-pending">
-            <span className="summary-icon"><Icon name="clock" size={22} /></span>
-            <div><span>Pending rewards</span><strong>{centsToUsd(s.pendingCents)}</strong><p>Awaiting confirmation</p></div>
-          </div>
-          <div className="summary-card summary-lifetime">
-            <span className="summary-icon"><Icon name="reward" size={22} /></span>
-            <div><span>Lifetime earnings</span><strong>{centsToUsd(s.lifetimeCents)}</strong><p>Confirmed over time</p></div>
-          </div>
-        </div>
+        <BalanceOverview
+          availableCents={s.availableCents}
+          pendingCents={s.pendingCents}
+          lifetimeCents={s.lifetimeCents}
+        />
       </section>
       <div className="payout-reminder">
-        <span className="reminder-icon"><Icon name="wallet" size={20} /></span>
-        <p>Small minimum. A clear next step.<small>Revolut / native crypto from {centsToUsd(PAYOUT_RULES.revolut.minimumCents)} · Other crypto / Skrill from {centsToUsd(PAYOUT_RULES.sol.minimumCents)} (Skrill fees deducted)</small></p>
-        <Link href="/dashboard/wallet" className="text-link">See wallet &amp; history <Icon name="external" size={16} /></Link>
+        <span className="reminder-icon">
+          <Icon name="wallet" size={20} />
+        </span>
+        <p>
+          Small minimum. A clear next step.
+          <small>
+            Revolut / native crypto from{" "}
+            {centsToUsd(PAYOUT_RULES.revolut.minimumCents)} · Other crypto /
+            Skrill from {centsToUsd(PAYOUT_RULES.sol.minimumCents)} (Skrill fees
+            deducted)
+          </small>
+        </p>
+        <Link href="/dashboard/wallet" className="text-link">
+          See wallet &amp; history <Icon name="external" size={16} />
+        </Link>
       </div>
-      <section className="opportunity-section">
+      <section className="opportunity-section" data-reveal>
         <div className="section-title">
           <div>
-            <span className="eyebrow">01 / YOUR NEXT SMALL THING</span>
-            <h2>Things worth your time.</h2>
+            <span className="eyebrow">PICK YOUR KIND OF REWARDING</span>
+            <h2>Where to next?</h2>
           </div>
           <Link href="/dashboard/earn" className="text-link">
             Open Earn
@@ -86,12 +111,12 @@ export default async function DashboardOverview() {
             className="provider-card"
             aria-label={`Surveys, ${cpxLive ? "available now" : "preparing for your region"}`}
           >
-            <OpportunityArt
-              opportunity={{ art: "survey", accent: "lavender", category: "surveys", title: "surveys" }}
-            />
+            <ActivityScene kind="surveys" />
             <div>
               <h3>Surveys</h3>
-              <span>{cpxLive ? "Available now" : "Preparing for your region"}</span>
+              <span>
+                {cpxLive ? "Available now" : "Preparing for your region"}
+              </span>
             </div>
             <Icon name="chevron" size={18} />
           </Link>
@@ -100,9 +125,7 @@ export default async function DashboardOverview() {
             className="provider-card"
             aria-label="TimeWall tasks and surveys"
           >
-            <OpportunityArt
-              opportunity={{ art: "garden", accent: "green", category: "offers", title: "tasks", wordmark: ["TIME", "WALL"] }}
-            />
+            <ActivityScene kind="games" />
             <div>
               <h3>TimeWall</h3>
               <span>Surveys, games &amp; tasks</span>
@@ -111,12 +134,13 @@ export default async function DashboardOverview() {
           </Link>
         </div>
       </section>
-      <div className="overview-bottom">
+      <CommunityInvitation />
+      <div className="overview-bottom" data-reveal>
         <section className="surface recent-panel">
           <div className="section-title">
             <div>
               <span className="eyebrow">02 / WHAT’S CHANGED</span>
-              <h2>{fresh ? "A fresh page." : "Your latest marks."}</h2>
+              <h2>{fresh ? "A fresh page." : "Your recent activity."}</h2>
             </div>
             <Link href="/dashboard/transactions" className="text-link">
               See all ↗
@@ -132,7 +156,10 @@ export default async function DashboardOverview() {
               </Link>
             </div>
           ) : (
-            <TransactionList items={txns.slice(0, 3).map(toFxTransaction)} compact />
+            <TransactionList
+              items={txns.slice(0, 3).map(toFxTransaction)}
+              compact
+            />
           )}
         </section>
         <section className="surface week-panel">
@@ -152,7 +179,9 @@ export default async function DashboardOverview() {
               <div className={i === 6 ? "current-day" : ""} key={i}>
                 <span className="bar-track">
                   <span
-                    style={{ height: `${Math.max(3, (b.cents / weekMax) * 100)}%` }}
+                    style={{
+                      height: `${Math.max(3, (b.cents / weekMax) * 100)}%`,
+                    }}
                     title={centsToUsd(b.cents)}
                   />
                 </span>

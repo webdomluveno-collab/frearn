@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeControl } from "@/components/theme-controls";
 import { ArrowLeft, ArrowLeftRight, ArrowRight, Search, Users } from "lucide-react";
 import { centsToUsd } from "@/lib/money";
 import type { UserEarningsPage } from "@/lib/admin/user-earnings";
@@ -18,6 +19,7 @@ export function UsersEarningsView({ report }: { report: UserEarningsPage }) {
   const ready = report.status === "ready" ? report : null;
   return <main className={styles.root}>
     <div className={styles.wrap}>
+      <ThemeControl />
       <nav className={styles.nav} aria-label="Admin navigation">
         <Link href="/admin"><ArrowLeft size={16}/> Admin tools</Link>
         <Link href="/admin/control-center">Control Center <ArrowRight size={14}/></Link>

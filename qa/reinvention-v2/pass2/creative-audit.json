@@ -1,0 +1,99 @@
+{
+  "errors": [],
+  "apiRequests": [],
+  "checks": [
+    {
+      "name": "category-Surveys-light",
+      "violations": []
+    },
+    {
+      "name": "category-Games & offers-light",
+      "violations": []
+    },
+    {
+      "name": "category-Tasks-light",
+      "violations": []
+    },
+    {
+      "name": "category-Paid ads-light",
+      "violations": []
+    },
+    {
+      "name": "tour-Wallet-light",
+      "violations": []
+    },
+    {
+      "name": "tour-Activity-light",
+      "violations": []
+    },
+    {
+      "name": "category-Surveys-dark",
+      "violations": []
+    },
+    {
+      "name": "category-Games & offers-dark",
+      "violations": []
+    },
+    {
+      "name": "category-Tasks-dark",
+      "violations": []
+    },
+    {
+      "name": "category-Paid ads-dark",
+      "violations": []
+    },
+    {
+      "name": "tour-Wallet-dark",
+      "violations": []
+    },
+    {
+      "name": "tour-Activity-dark",
+      "violations": []
+    },
+    {
+      "name": "faq-open",
+      "violations": []
+    },
+    {
+      "sliderKeyboardValue": "71"
+    },
+    {
+      "name": "future-open-dark",
+      "violations": []
+    },
+    {
+      "pausedVisible": "paused"
+    },
+    {
+      "reducedMotion": 0
+    },
+    {
+      "width": 320,
+      "overflow": false,
+      "headlineOverflow": false
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "headlineOverflow": false
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "headlineOverflow": false
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "headlineOverflow": false
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "headlineOverflow": false
+    },
+    {
+      "systemThemeDark": true
+    }
+  ]
+}

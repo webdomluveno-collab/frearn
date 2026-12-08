@@ -1,0 +1,22 @@
+{
+  "baseline": "5879c246d11ec5796b508319f611a140897c621e",
+  "protectedPaths": [
+    "app/api",
+    "app/auth",
+    "lib/auth",
+    "lib/db",
+    "lib/providers",
+    "lib/wallet",
+    "lib/withdrawals.ts",
+    "lib/money.ts",
+    "database",
+    "supabase",
+    "middleware.ts",
+    "config",
+    ".env.example",
+    "package.json",
+    "package-lock.json"
+  ],
+  "changedProtectedFiles": [],
+  "noProductionTransactionsExecuted": true
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ActivityScene } from "./fx/activity-scene";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CpxSurveyWall } from "./cpx-survey-wall";
 import { TheoremreachWall } from "./theoremreach-wall";
@@ -105,8 +106,8 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
               onClick={() => select(t.key)}
               className={selected === t.key ? "selected" : ""}
             >
-              <Icon name={t.key === "surveys" || t.key === "theoremreach" ? "survey" : (t.key === "timewall" || t.key === "moneyrain") ? "task" : "game"} size={18} />
-              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "moneyrain" ? "Short ads with small rewards" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Little tasks, more possibilities"}</small></span>
+              <span className="provider-tab-illustration" aria-hidden="true"><ActivityScene kind={t.key === "surveys" || t.key === "theoremreach" ? "surveys" : t.key === "moneyrain" ? "ads" : t.key === "timewall" ? "offers" : "games"}/></span>
+              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "moneyrain" ? "Short ads with small rewards" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Games, offers & tasks"}</small></span>
               <Icon name="chevron" size={17} />
             </button>
           ))}

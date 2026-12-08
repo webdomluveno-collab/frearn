@@ -1,4 +1,6 @@
+import { PublicMobileMenu } from "./community";
 import Link from "next/link";
+import { ThemeControl } from "./theme-controls";
 import { Brand } from "./fx/brand";
 import { ButtonLink } from "./fx/primitives";
 
@@ -20,6 +22,8 @@ export function Navbar() {
         ))}
       </nav>
       <div>
+        <ThemeControl />
+        <PublicMobileMenu />
         <Link href="/login" className="login-link">
           Log in
         </Link>

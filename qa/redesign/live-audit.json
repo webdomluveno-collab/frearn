@@ -1,0 +1,389 @@
+{
+  "errors": [],
+  "blockedExternalOrigins": [],
+  "checks": [
+    {
+      "route": "/",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "themePersisted": "dark"
+    },
+    {
+      "route": "/login",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/login",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/login",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/register",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/register",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/register",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/register",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/forgot-password",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/forgot-password",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/forgot-password",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/forgot-password",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/reset-password",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/reset-password",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/reset-password",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/reset-password",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/faq",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/faq",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/faq",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/faq",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/contact",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/contact",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/contact",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/contact",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/terms",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/terms",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/terms",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/terms",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/privacy",
+      "width": 1440,
+      "theme": "light",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/privacy",
+      "width": 1440,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 1440,
+        "content": 1440
+      },
+      "violations": []
+    },
+    {
+      "route": "/privacy",
+      "width": 390,
+      "theme": "light",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/privacy",
+      "width": 390,
+      "theme": "dark",
+      "overflow": {
+        "viewport": 390,
+        "content": 390
+      },
+      "violations": []
+    },
+    {
+      "route": "/dashboard",
+      "status": 200,
+      "destination": "/login"
+    },
+    {
+      "route": "/dashboard/earn",
+      "status": 200,
+      "destination": "/login"
+    },
+    {
+      "route": "/dashboard/wallet",
+      "status": 200,
+      "destination": "/login"
+    },
+    {
+      "route": "/admin",
+      "status": 404,
+      "destination": "/admin"
+    }
+  ]
+}

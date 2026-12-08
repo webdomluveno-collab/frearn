@@ -9,13 +9,14 @@ export default function ProfilePage() {
       <SectionHeading
         eyebrow="MAKE YOURSELF AT HOME"
         title="A little about you."
-        description="Only the details needed for matching. Additional provider questions can be added here later."
+        description="A considered place for the details that make opportunities relevant to you."
       />
       <section className="surface settings-panel">
         <div className="settings-panel-heading">
           <h2>Your profile details</h2>
           <p className="muted small">Used to match relevant opportunities.</p>
         </div>
+        <p className="notice" role="status">Profile editing is not connected yet. These fields are a preview and changes are not saved.</p>
         <form className="form-stack" onSubmit={(e) => e.preventDefault()}>
           <div className="field">
             <label htmlFor="p-country">Country</label>
@@ -41,7 +42,7 @@ export default function ProfilePage() {
             <label htmlFor="p-household">Household size</label>
             <input id="p-household" type="number" min={1} placeholder="e.g. 3" />
           </div>
-          <Button type="submit">Save profile</Button>
+          <Button type="submit" disabled>Profile saving coming soon</Button>
         </form>
       </section>
     </>

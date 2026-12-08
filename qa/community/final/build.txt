@@ -1,0 +1,71 @@
+> frearn@0.1.0 build
+> next build
+
+  ▲ Next.js 14.2.35
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/41) ...
+   Generating static pages (10/41)
+   Generating static pages (20/41)
+   Generating static pages (30/41)
+ ✓ Generating static pages (41/41)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                    Size     First Load JS
+┌ ○ /                                          10.1 kB         116 kB
+├ ○ /_not-found                                873 B          88.2 kB
+├ ƒ /admin                                     6.11 kB         109 kB
+├ ƒ /admin/control-center                      2.44 kB        98.5 kB
+├ ƒ /admin/moneyrain                           2.04 kB        98.1 kB
+├ ƒ /admin/users-and-earnings                  2.32 kB        98.4 kB
+├ ƒ /api/admin/withdrawals/[id]/approve        0 B                0 B
+├ ƒ /api/admin/withdrawals/[id]/reject         0 B                0 B
+├ ƒ /api/providers/adgem/postback              0 B                0 B
+├ ƒ /api/providers/adgem/wall                  0 B                0 B
+├ ƒ /api/providers/bitlabs/callback            0 B                0 B
+├ ƒ /api/providers/cpx/postback                0 B                0 B
+├ ƒ /api/providers/cpx/wall                    0 B                0 B
+├ ƒ /api/providers/moneyrain/postback          0 B                0 B
+├ ƒ /api/providers/moneyrain/wall              0 B                0 B
+├ ƒ /api/providers/offerwallgg/postback        0 B                0 B
+├ ƒ /api/providers/offerwallgg/wall            0 B                0 B
+├ ƒ /api/providers/theoremreach/event-webhook  0 B                0 B
+├ ƒ /api/providers/theoremreach/postback       0 B                0 B
+├ ƒ /api/providers/theoremreach/wall           0 B                0 B
+├ ƒ /api/providers/timewall/postback           0 B                0 B
+├ ƒ /api/providers/timewall/wall               0 B                0 B
+├ ƒ /api/waitlist                              0 B                0 B
+├ ƒ /api/withdrawals/request                   0 B                0 B
+├ ƒ /auth/callback                             0 B                0 B
+├ ○ /contact                                   2.71 kB        98.8 kB
+├ ƒ /dashboard                                 5.29 kB         107 kB
+├ ƒ /dashboard/earn                            10.5 kB         113 kB
+├ ƒ /dashboard/profile                         3.31 kB        99.4 kB
+├ ƒ /dashboard/settings                        4.46 kB         101 kB
+├ ƒ /dashboard/transactions                    5.74 kB         102 kB
+├ ƒ /dashboard/wallet                          7.2 kB          108 kB
+├ ○ /earn-money-online-india                   2.71 kB        98.8 kB
+├ ○ /faq                                       6.33 kB         102 kB
+├ ○ /forgot-password                           190 B           184 kB
+├ ○ /icon.svg                                  0 B                0 B
+├ ○ /login                                     189 B           184 kB
+├ ○ /privacy                                   2.7 kB         98.8 kB
+├ ○ /register                                  189 B           184 kB
+├ ○ /reset-password                            189 B           184 kB
+├ ○ /robots.txt                                0 B                0 B
+├ ○ /sitemap.xml                               0 B                0 B
+└ ○ /terms                                     2.7 kB         98.8 kB
++ First Load JS shared by all                  87.4 kB
+  ├ chunks/117-3954beda5895eaf3.js             31.7 kB
+  ├ chunks/fd9d1056-f200b1fc442415de.js        53.6 kB
+  └ other shared chunks (total)                2 kB
+
+
+ƒ Middleware                                   81.7 kB
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

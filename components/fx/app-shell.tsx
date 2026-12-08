@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { TelegramLink } from "../community";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+import { MotionRoot } from "./motion";
+import { ThemeControl } from "../theme-controls";
 import { Icon, type IconName } from "./icon";
 import { TallyMark } from "./tally";
 import { Brand } from "./brand";
@@ -31,10 +34,19 @@ export function FxAppShell({
   const path = usePathname();
   const router = useRouter();
   const [search, setSearch] = useState("");
-  const allLinks = [...navigation, { href: "/dashboard/profile", label: "Profile", icon: "settings" as IconName }];
+  const allLinks = [
+    ...navigation,
+    {
+      href: "/dashboard/profile",
+      label: "Profile",
+      icon: "settings" as IconName,
+    },
+  ];
   const current =
     allLinks.find((item) => path === item.href) ??
-    allLinks.find((item) => item.href !== "/dashboard" && path.startsWith(`${item.href}/`)) ??
+    allLinks.find(
+      (item) => item.href !== "/dashboard" && path.startsWith(`${item.href}/`),
+    ) ??
     navigation[0];
   const isActive = (href: string) =>
     path === href || (href !== "/dashboard" && path.startsWith(`${href}/`));
@@ -46,7 +58,7 @@ export function FxAppShell({
       </a>
       <aside className="sidebar">
         <Brand />
-        <div className="sidebar-caption">YOUR TIME ADDS UP</div>
+        <div className="sidebar-caption">YOUR NEXT THING STARTS HERE</div>
         <nav aria-label="Main navigation" className="side-nav">
           {navigation.map((item) => (
             <Link
@@ -60,6 +72,10 @@ export function FxAppShell({
             </Link>
           ))}
         </nav>
+        <div className="sidebar-community">
+          <span className="eyebrow">Community</span>
+          <TelegramLink>Telegram</TelegramLink>
+        </div>
         <div className="sidebar-bottom">
           <nav aria-label="Account navigation">
             <Link
@@ -75,8 +91,9 @@ export function FxAppShell({
           <div className="sidebar-note">
             <TallyMark size={27} className="tiny-spark" />
             <span>
-              A little, then
-              <br />a little more.
+              A little curious?
+              <br />
+              You’re in the right place.
             </span>
           </div>
         </div>
@@ -93,7 +110,9 @@ export function FxAppShell({
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
-              router.push(`/dashboard/transactions?q=${encodeURIComponent(search)}`);
+              router.push(
+                `/dashboard/transactions?q=${encodeURIComponent(search)}`,
+              );
             }}
           >
             <Icon name="search" size={18} />
@@ -105,27 +124,39 @@ export function FxAppShell({
             />
           </form>
           <div className="header-actions">
+            <ThemeControl />
             <Link href="/dashboard/wallet" className="mobile-balance">
               <Icon name="wallet" size={16} />
               <span>{centsToUsd(availableCents)}</span>
             </Link>
             <details className="account-menu">
-              <summary aria-label="Account menu" className="avatar">{initial}</summary>
+              <summary aria-label="Account menu" className="avatar">
+                {initial}
+              </summary>
               <div className="account-menu-panel">
                 <span className="eyebrow">YOUR ACCOUNT</span>
                 <p>{email}</p>
-                <Link className="nav-link" href="/dashboard/profile"><Icon name="settings" />Profile</Link>
-                <Link className="nav-link" href="/dashboard/settings"><Icon name="lock" />Settings</Link>
+                <Link className="nav-link" href="/dashboard/profile">
+                  <Icon name="settings" />
+                  Profile
+                </Link>
+                <Link className="nav-link" href="/dashboard/settings">
+                  <Icon name="lock" />
+                  Settings
+                </Link>
                 <SignOutButton />
               </div>
             </details>
           </div>
         </header>
         <main id="main" className="main-content" tabIndex={-1}>
-          {children}
+          <MotionRoot key={path} control={false}>
+            {children}
+          </MotionRoot>
           <footer className="app-footer">
-            <span>Your time adds up.</span>
+            <span>Freearn · Your time. Your pick. Your rewards.</span>
             <span>
+              <TelegramLink>Telegram</TelegramLink>
               USD <span className="footer-divider">·</span>{" "}
               <Link href="/contact">Need a hand?</Link>
             </span>
@@ -144,6 +175,16 @@ export function FxAppShell({
             <span>{item.label}</span>
           </Link>
         ))}
+        <details className="mobile-community-menu">
+          <summary>
+            <span aria-hidden="true">☰</span>
+            <span>Community</span>
+          </summary>
+          <div className="mobile-community-panel">
+            <strong>Community</strong>
+            <TelegramLink>Telegram</TelegramLink>
+          </div>
+        </details>
       </nav>
     </div>
   );

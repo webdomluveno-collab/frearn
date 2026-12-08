@@ -5,6 +5,10 @@ import "./fx/base.css";
 import "./fx/product.css";
 import "./fx/public.css";
 import "./fx/art-direction.css";
+import "./fx/redesign.css";
+import "./fx/consumer.css";
+import "./fx/community.css";
+import { AppearanceProvider } from "@/components/theme-controls";
 import { baseMetadata } from "@/lib/seo";
 
 const dmSans = localFont({
@@ -25,8 +29,8 @@ export const metadata: Metadata = baseMetadata();
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${dmSans.variable} ${barlow.variable}`}>
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning className={`${dmSans.variable} ${barlow.variable}`}>
+      <body><AppearanceProvider>{children}</AppearanceProvider></body>
     </html>
   );
 }

@@ -1,0 +1,619 @@
+{
+  "errors": [],
+  "apiRequests": [],
+  "states": [
+    {
+      "name": "home-1440-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "home-1440-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "home-768-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "public-menu-768-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "home-768-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "public-menu-768-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "home-390-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "public-menu-390-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "home-390-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "public-menu-390-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "home-320-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "public-menu-320-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "home-320-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "public-menu-320-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "shared-footer-mobile",
+      "violations": [],
+      "overflow": true,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-1440-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-1440-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-390-light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "summary > span:nth-child(2)"
+            ]
+          ]
+        }
+      ],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-menu-390-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-390-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-menu-390-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-320-light",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "nodes": [
+            [
+              "summary > span:nth-child(2)"
+            ]
+          ]
+        }
+      ],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-menu-320-light",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-320-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    },
+    {
+      "name": "dashboard-menu-320-dark",
+      "violations": [],
+      "overflow": false,
+      "links": [
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "href": "https://t.me/freearonline",
+          "target": "_blank",
+          "rel": "noopener noreferrer"
+        }
+      ]
+    }
+  ]
+}

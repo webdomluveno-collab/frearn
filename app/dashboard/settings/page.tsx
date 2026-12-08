@@ -1,4 +1,6 @@
 import { SectionHeading } from "@/components/fx/primitives";
+import Link from "next/link";
+import { ThemeControl } from "@/components/theme-controls";
 import { Icon } from "@/components/fx/icon";
 
 export default function SettingsPage() {
@@ -31,6 +33,8 @@ export default function SettingsPage() {
             <p className="muted small">To close your account, contact support.</p>
           </div>
         </div>
+        <div className="setting-action"><div><strong>Appearance</strong><p className="muted small">Light, dark, or follow your device. Saved on this browser.</p></div><ThemeControl /></div>
+        <div className="setting-action"><div><strong>Password & recovery</strong><p className="muted small">Use the secure email recovery flow to reset your password.</p></div><Link href="/forgot-password" className="text-link">Reset password ↗</Link></div>
         <div className="notice">
           <Icon name="lock" size={16} />
           <p>Use a unique password. Freearn staff will never ask for it.</p>

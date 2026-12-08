@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeControl } from "@/components/theme-controls";
 import { ArrowLeft, ArrowUpRight, LockKeyhole, Sparkles } from "lucide-react";
 import { centsToUsd } from "@/lib/money";
 import type { FinancePeriod, FinanceResult } from "@/lib/admin/control-center";
@@ -19,6 +20,7 @@ export function ControlCenterView({ result, period }: {
     const r = result.status === "ready" ? result.report : null;
     return <main className={styles.root}>
     <div className={styles.wrap}>
+      <ThemeControl />
       <nav className={styles.nav} aria-label="Admin navigation"><Link href="/admin"><ArrowLeft size={16}/> Admin tools</Link><Link href="/admin/users-and-earnings">Users &amp; earnings</Link><span><LockKeyhole size={15}/> Read-only · Admin</span></nav>
       <header className={styles.header}><div><p className={styles.eyebrow}>FREEARN / OPERATIONS</p><h1>Control Center<span>✳</span></h1><p className={styles.intro}>A clear view of the money. Every number has a source.</p></div><div className={styles.seal}><Sparkles /><span>Real records.<br />Clear boundaries.</span></div></header>
       <div className={styles.toolbar}><nav aria-label="Financial reporting period" className={styles.filters}>{([["7", "7 days"], ["30", "30 days"], ["all", "All time"]] as const).map(([value, label]) => <Link key={value} href={`/admin/control-center?period=${value}`} aria-current={period === value ? "page" : undefined}>{label}</Link>)}</nav><p>Rolling UTC window · current balances stay current</p></div>

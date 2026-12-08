@@ -31,9 +31,9 @@ export default async function EarnPage() {
   return (
     <div className="earn-page space-y-8">
       <SectionHeading
-        eyebrow="FIND YOUR NEXT LITTLE WIN"
-        title="A little time. Plenty of possibilities."
-        description="Pick what fits your day. Know what’s involved before you start."
+        eyebrow="THE EARNING MARKETPLACE"
+        title="Find your kind of rewarding."
+        description="Surveys, games, offers and tasks. A place to find something that fits your day, with the details up front."
       />
 
       <div className="earn-intro" aria-label="How earning works">

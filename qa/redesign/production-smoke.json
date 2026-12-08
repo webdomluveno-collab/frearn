@@ -1,0 +1,29 @@
+{
+  "errors": [],
+  "checks": [
+    {
+      "route": "/",
+      "theme": "light",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "route": "/",
+      "theme": "dark",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "route": "/login",
+      "theme": "light",
+      "violations": [],
+      "overflow": false
+    },
+    {
+      "route": "/login",
+      "theme": "dark",
+      "violations": [],
+      "overflow": false
+    }
+  ]
+}

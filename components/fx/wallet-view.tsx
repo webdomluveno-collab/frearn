@@ -17,6 +17,7 @@ import {
   WITHDRAWAL_METHOD_META,
   type ActiveWithdrawalMethod,
 } from "@/lib/withdrawals";
+import { VerifiedAmount } from "@/components/fx/motion";
 import { Badge, Button, EmptyState, Progress, SectionHeading } from "@/components/fx/primitives";
 import { Icon } from "@/components/fx/icon";
 import { TransactionList } from "@/components/fx/transactions";
@@ -320,7 +321,7 @@ export function WalletView({
         )}
       </SectionHeading>
       {justRequested && (
-        <div className="notice" role="status">
+        <div className="notice verified-success" role="status">
           <Icon name="check" size={16} />
           <p>Request received — it is now pending manual review.</p>
         </div>
@@ -330,7 +331,7 @@ export function WalletView({
           <div>
             <span className="eyebrow">AVAILABLE TO WITHDRAW</span>
           </div>
-          <strong className="wallet-total">{centsToUsd(availableCents)}</strong>
+          <strong className="wallet-total"><VerifiedAmount value={availableCents}>{centsToUsd(availableCents)}</VerifiedAmount></strong>
           <p>Confirmed rewards, minus any reserved withdrawals.</p>
           <span className="wallet-currency">USD</span>
           <div className="balance-decoration" aria-hidden="true"><i /><i /><i /></div>

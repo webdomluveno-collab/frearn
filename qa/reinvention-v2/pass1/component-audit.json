@@ -1,0 +1,706 @@
+[
+  {
+    "name": "dashboard",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dashboard",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dashboard",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dashboard",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dashboard-funded",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dashboard-funded",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dashboard-funded",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "dashboard-funded",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": [
+      {
+        "id": "definition-list",
+        "impact": "serious",
+        "nodes": [
+          {
+            "target": [
+              "dl"
+            ],
+            "summary": "Fix all of the following:\n  dl element has direct children that are not allowed: div > span"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "earn",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "earn",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "earn",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "earn",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "activity-funded",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "activity-funded",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "activity-funded",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "activity-funded",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-funded",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-form",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-form",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-form",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-form",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-review",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-error",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-error",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-error",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-error",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-pending",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-pending",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-pending",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "wallet-pending",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "settings",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "settings",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "settings",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "settings",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "profile",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "profile",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "profile",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "profile",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-control-center",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-control-center",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-control-center",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-control-center",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-users",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-users",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-users",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "admin-users",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "loading",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "loading",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "loading",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "loading",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "error",
+    "width": 1440,
+    "theme": "light",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "error",
+    "width": 1440,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 1440,
+      "content": 1440
+    },
+    "violations": []
+  },
+  {
+    "name": "error",
+    "width": 390,
+    "theme": "light",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  },
+  {
+    "name": "error",
+    "width": 390,
+    "theme": "dark",
+    "overflow": {
+      "viewport": 390,
+      "content": 390
+    },
+    "violations": []
+  }
+]
