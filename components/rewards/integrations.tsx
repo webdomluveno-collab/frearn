@@ -1,0 +1,74 @@
+import Link from "next/link";
+import {
+  rewardPromotion,
+  rewardsEnabled,
+  rewardSummary,
+} from "@/lib/rewards/server";
+import { dollars } from "@/lib/rewards/model";
+import { Gift } from "./gift";
+import styles from "./rewards.module.css";
+export async function RewardsMarketing() {
+  const campaign = await rewardPromotion();
+  if (!campaign) return null;
+  return (
+    <section className={styles.promo} aria-labelledby="weekly-promo-title">
+      <div>
+        <span className={styles.kicker}>FREEARN WEEKLY REWARDS</span>
+        <h2 id="weekly-promo-title">Earn money. Unlock games.</h2>
+        <p>
+          Reach {dollars(campaign.milestone)} in eligible weekly earnings and
+          unlock a mystery Steam game. Keep your balance. Up to {campaign.cap}{" "}
+          games per funded place. Enrollment, verification and financial release
+          required.
+        </p>
+        <Link className={styles.cta} href="/dashboard/rewards">
+          Discover Weekly Rewards ↗
+        </Link>
+        <details>
+          <summary>Campaign terms</summary>
+          <p>{campaign.terms}</p>
+        </details>
+      </div>
+      <Gift />
+    </section>
+  );
+}
+export async function RewardsDashboardPreview({ userId }: { userId: string }) {
+  if (!rewardsEnabled()) return null;
+  try {
+    const data = await rewardSummary(userId),
+      entry = data.entries.find((e) => e.period_id === data.period?.id);
+    if (!entry && !(await rewardPromotion())) return null;
+    return (
+      <section className={`${styles.root} ${styles.compact}`}>
+        <Gift small />
+        <div>
+          <span className={styles.kicker}>YOUR WEEK, WITH A LITTLE EXTRA</span>
+          <strong>
+            {entry
+              ? `${dollars(entry.confirmed_cents)} in verified weekly earnings`
+              : "Earn money. Unlock games."}
+          </strong>
+          <p>
+            {entry
+              ? `${entry.entitlements.length} gifts unlocked. Your cash stays yours.`
+              : "A funded place reserves your free milestone gifts."}
+          </p>
+          {entry && (
+            <progress
+              value={Math.min(
+                entry.confirmed_cents,
+                entry.settings.user_cap * entry.settings.milestone_cents,
+              )}
+              max={entry.settings.user_cap * entry.settings.milestone_cents}
+              aria-label="Weekly rewards progress"
+            />
+          )}
+        </div>
+        <Link href="/dashboard/rewards">Your rewards ↗</Link>
+      </section>
+    );
+  } catch {
+    return null;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import rewardsNavigation from "../rewards/navigation.module.css";
 import { TelegramLink } from "../community";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -25,17 +26,20 @@ export function FxAppShell({
   email,
   initial,
   availableCents,
+  rewardsEnabled = false,
 }: {
   children: React.ReactNode;
   email: string;
   initial: string;
   availableCents: number;
+  rewardsEnabled?: boolean;
 }) {
+  const links = rewardsEnabled ? [...navigation.slice(0, 2), { href: "/dashboard/rewards", label: "Rewards", icon: "gift" as IconName }, ...navigation.slice(2)] : navigation;
   const path = usePathname();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const allLinks = [
-    ...navigation,
+    ...links,
     {
       href: "/dashboard/profile",
       label: "Profile",
@@ -60,7 +64,7 @@ export function FxAppShell({
         <Brand />
         <div className="sidebar-caption">YOUR NEXT THING STARTS HERE</div>
         <nav aria-label="Main navigation" className="side-nav">
-          {navigation.map((item) => (
+          {links.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -163,8 +167,8 @@ export function FxAppShell({
           </footer>
         </main>
       </div>
-      <nav className="mobile-nav" aria-label="Mobile navigation">
-        {navigation.map((item) => (
+      <nav className={`mobile-nav ${rewardsEnabled ? rewardsNavigation.dock : ""}`} aria-label="Mobile navigation">
+        {links.filter(item => !rewardsEnabled || item.href !== "/dashboard/settings").map((item) => (
           <Link
             key={item.href}
             href={item.href}
@@ -181,6 +185,7 @@ export function FxAppShell({
             <span>Community</span>
           </summary>
           <div className="mobile-community-panel">
+            {rewardsEnabled && <Link href="/dashboard/settings">Settings</Link>}
             <strong>Community</strong>
             <TelegramLink>Telegram</TelegramLink>
           </div>
