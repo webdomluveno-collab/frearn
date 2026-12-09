@@ -1,0 +1,24 @@
+@media (max-width: 1050px) {
+  html :global(.app-shell) :global(.mobile-nav).dock {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    padding-inline: 5px;
+  }
+  html :global(.app-shell) .dock > a {
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 1px;
+    font-size: 9px;
+  }
+  html :global(.app-shell) .dock :global(.mobile-community-menu) > summary {
+    min-height: 48px;
+    min-width: 44px;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 350px) {
+  html :global(.app-shell) .dock > a,
+  html :global(.app-shell) .dock :global(.mobile-community-menu) > summary {
+    font-size: 8px;
+  }
+}

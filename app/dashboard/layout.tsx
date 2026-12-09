@@ -1,3 +1,4 @@
+import { rewardsEnabled } from "@/lib/rewards/server";
 import type { Metadata } from "next";
 import "../fx/authenticated.css";
 import { redirect } from "next/navigation";
@@ -25,7 +26,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const initial = (name.charAt(0) || "•").toUpperCase();
 
   return (
-    <FxAppShell email={email} initial={initial} availableCents={summary.availableCents}>
+    <FxAppShell rewardsEnabled={rewardsEnabled()} email={email} initial={initial} availableCents={summary.availableCents}>
       {children}
     </FxAppShell>
   );

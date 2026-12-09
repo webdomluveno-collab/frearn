@@ -1,3 +1,5 @@
+import { rewardsEnabled } from "@/lib/rewards/server";
+import { RewardsDashboardPreview } from "@/components/rewards/integrations";
 import { CommunityInvitation } from "@/components/community-invitation";
 import Link from "next/link";
 import Image from "next/image";
@@ -134,6 +136,7 @@ export default async function DashboardOverview() {
           </Link>
         </div>
       </section>
+      {rewardsEnabled() && user && <RewardsDashboardPreview userId={user.id} />}
       <CommunityInvitation />
       <div className="overview-bottom" data-reveal>
         <section className="surface recent-panel">

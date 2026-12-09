@@ -1,3 +1,5 @@
+import { rewardsEnabled } from "@/lib/rewards/server";
+import { RewardsMarketing } from "@/components/rewards/integrations";
 import {
   CommunitySection,
   PublicMobileMenu,
@@ -486,6 +488,7 @@ export default function HomePage() {
               ))}
             </div>
           </section>
+          {rewardsEnabled() && <RewardsMarketing />}
           <CommunitySection />
           <section id="reward-levels" className={styles.future}>
             <details>
