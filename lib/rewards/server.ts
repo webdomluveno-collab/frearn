@@ -65,6 +65,13 @@ export async function rewardRpc(
       "replacement_budget_required",
       "explicit_approval_required",
       "protected_replacement_stock",
+      "invalid_flexible_period",
+      "funding_required",
+      "invalid_funding",
+      "estimate_immutable",
+      "verified_funding_required",
+      "verified_initial_inventory_required",
+      "use_shared_inventory",
     ];
     throw new RewardsError(
       known.find((e) => error.message.includes(e)) ?? "rewards_unavailable",

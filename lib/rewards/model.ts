@@ -1,4 +1,5 @@
 export interface Rules {
+  fulfillment_model?: "flexible";
   enabled: boolean;
   timezone: string;
   milestone_cents: number;
@@ -23,7 +24,7 @@ export const DEFAULT_RULES: Rules = {
   fulfillment: "manual",
   leaderboard: false,
   terms:
-    "One free mystery Steam game per $10 of verified eligible weekly earnings, up to 4 games. Enrollment and reserved stock required. Manual financial reconciliation before release. Earnings remain yours. Unlocked rewards do not expire. Games have equal allocation priority; no rarity tiers. Region restrictions apply. No purchase or paid reroll.",
+    "One free mystery Steam game per $10 of verified eligible weekly earnings, up to 4 games. Enrollment, eligibility verification and approval required. Fulfillment may take additional time when compatible games need replenishing. New participation may pause, but earned rewards remain valid. Approved rewards are prepared in the order they were recognized, with region compatibility taken into account. Earnings remain yours. Unlocked rewards do not expire. Games have equal allocation priority; no rarity tiers. Region restrictions apply. No purchase or paid reroll.",
 };
 export interface Entitlement {
   id: string;
@@ -67,7 +68,8 @@ export interface RewardSummary {
     end: string;
     settings: Rules;
     paused: boolean;
-    seats: number;
+    seats?: number;
+    accepting?: boolean;
   } | null;
   entries: Entry[];
   collection: Game[];
@@ -108,10 +110,10 @@ export function milestoneState(
       entry.settings.require_settlement &&
       entry.reconciled_cents < milestone * entry.settings.milestone_cents
     )
-      return "Awaiting financial approval";
+      return "Being verified";
     if (entry.settings.fulfillment === "manual" && !entry.released)
-      return "Awaiting financial approval";
-    return t.stock ? "Ready to claim" : "Awaiting stock";
+      return "Being verified";
+    return t.stock ? "Ready to claim" : "Your game is being prepared";
   }
   if (
     entry.confirmed_cents + entry.pending_cents >=

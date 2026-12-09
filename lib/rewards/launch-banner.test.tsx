@@ -16,9 +16,6 @@ const campaign: LaunchPromotion = {
   serverTime: "2026-12-10T22:59:58.000Z",
   milestone: 500,
   cap: 1,
-  seats: 5,
-  regularSeats: 5,
-  regularCap: 4,
   terms: INTRO_TERMS,
   regularTerms: "Regular fixture terms",
 };
@@ -50,7 +47,7 @@ it("uses server clock plus monotonic elapsed time despite a wrong device date", 
   act(() => vi.advanceTimersByTime(3000));
   expect(boundary).toHaveBeenCalledTimes(1);
 });
-it("switches the countdown target to Monday for an active weekend and discloses terms/capacity", () => {
+it("switches the countdown target to Monday for an active weekend and discloses friendly terms without stock or capacity", () => {
   vi.spyOn(performance, "now").mockReturnValue(0);
   render(
     <LaunchBanner
@@ -64,7 +61,16 @@ it("switches the countdown target to Monday for an active weekend and discloses 
   );
   expect(screen.getByText("The weekend ends in")).toBeInTheDocument();
   expect(screen.getByText("02")).toBeInTheDocument();
-  expect(screen.getByText(/5 funded introductory places/)).toBeInTheDocument();
+  expect(
+    screen.getByText(
+      "Reach your earning milestone and unlock a mystery Steam game. Your normal earnings stay yours.",
+    ),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(
+      /funded places|remaining slots|keys in stock|reconciliation/i,
+    ),
+  ).not.toBeInTheDocument();
   expect(screen.getByText(INTRO_TERMS)).toBeInTheDocument();
   expect(screen.getByRole("link")).toHaveAttribute(
     "href",

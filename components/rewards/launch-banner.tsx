@@ -102,9 +102,8 @@ export function LaunchBanner({
           ↗
         </Link>
         <p className={styles.fine}>
-          {campaign.seats} funded introductory places available. Enrollment and
-          verified eligible period earnings required; keys wait for financial
-          reconciliation. Availability can change before you join.
+          Reach your earning milestone and unlock a mystery Steam game. Your
+          normal earnings stay yours.
         </p>
       </div>
       <div className={styles.art}>
@@ -119,13 +118,9 @@ export function LaunchBanner({
         <b>Every week has something ahead.</b>
         <p>
           From December 14, earn a mystery game at every $10 milestone, subject
-          to funded weekly limits. Monday 00:00 Europe/Prague. Your old gifts
-          stay yours.
+          to eligibility verification. Monday 00:00 Europe/Prague. Your old
+          gifts stay yours.
         </p>
-        <span>
-          Regular launch week: {campaign.regularSeats} funded places · up to{" "}
-          {campaign.regularCap} games per member.
-        </span>
         <details>
           <summary>Eligibility & campaign terms</summary>
           <p>{campaign.terms}</p>

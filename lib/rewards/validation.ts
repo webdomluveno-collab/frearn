@@ -25,6 +25,7 @@ const safeUrl = z
   );
 export const rulesSchema = z
   .object({
+    fulfillment_model: z.literal("flexible").optional(),
     enabled: z.boolean(),
     timezone: z.string().min(1).max(80),
     milestone_cents: cents.min(100).max(1000000),
@@ -79,6 +80,27 @@ export const userAction = z.discriminatedUnion("action", [
   z.object({ action: z.literal("archive_goal"), id: uuid }),
 ]);
 export const adminAction = z.discriminatedUnion("action", [
+  z
+    .object({
+      action: z.literal("admin_flex_prepare_week"),
+      week: z.string().datetime({ offset: true }),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("admin_flex_funding"),
+      period: uuid,
+      budget_cents: cents.min(1),
+      unit_cost_cents: cents.min(1).max(1000000),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal("admin_flex_pause"),
+      period: uuid,
+      paused: z.boolean(),
+    })
+    .strict(),
   z.object({
     action: z.literal("admin_launch_setup"),
     intro: rulesSchema,

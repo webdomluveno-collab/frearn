@@ -41,9 +41,6 @@ const launch: LaunchPromotion = {
   phase: "upcoming",
   milestone: 500,
   cap: 1,
-  seats: 5,
-  regularSeats: 5,
-  regularCap: 4,
   terms: INTRO_TERMS,
   regularTerms: fixture.period!.settings.terms,
 };
@@ -81,12 +78,72 @@ const admin = {
   reports: [],
   audit: [],
 };
+if (params.has("pending")) {
+  sample.entries[0].reconciled_cents = sample.entries[0].confirmed_cents;
+  sample.entries[0].entitlements.forEach((t) => {
+    t.stock = false;
+  });
+}
+if (params.has("configured")) {
+  const rules = {
+    ...fixture.period!.settings,
+    fulfillment_model: "flexible" as const,
+  };
+  Object.assign(admin, {
+    config: { settings: rules, effective_at: LAUNCH_END },
+    launch: { intro_id: "weekend", regular_id: "regular", approved_at: null },
+    periods: [
+      {
+        id: "weekend",
+        starts_at: LAUNCH_START,
+        ends_at: LAUNCH_END,
+        settings: { ...rules, milestone_cents: 500, user_cap: 1 },
+        funded_cost_cents: 0,
+        issued_cost_cents: 0,
+        remaining_places: 0,
+        participants: 100,
+        outstanding: 100,
+      },
+    ],
+    flexible: [
+      {
+        period_id: "weekend",
+        starts_at: LAUNCH_START,
+        budget_cents: 20000,
+        unit_cost_cents: 100,
+        committed_cents: 10000,
+        enrollment_paused: false,
+        participants: 100,
+        completed_intro: 100,
+        entitlements: 100,
+        outstanding: 100,
+        available_keys: 20,
+        additional_keys: 80,
+        expenditure_cents: 0,
+        outstanding_liability_cents: 10000,
+      },
+    ],
+    fulfillment: {
+      participants: 100,
+      completed_intro: 100,
+      entitlements: 100,
+      available_keys: 20,
+      outstanding: 100,
+      additional_keys: 80,
+      replenishment_cost_cents: 8000,
+      outstanding_liability_cents: 10000,
+      committed_cents: 10000,
+      budget_cents: 20000,
+      expenditure_cents: 0,
+    },
+  });
+}
 createRoot(document.getElementById("root")!).render(
   <AppearanceProvider>
     {params.has("marketing") ? (
       <div className="fx-site">
         <p style={{ textAlign: "center", padding: 12 }}>
-          DISCONNECTED PREVIEW · synthetic funded capacity · not a live offer
+          DISCONNECTED PREVIEW · synthetic campaign · not a live offer
         </p>
         <LaunchBanner campaign={launch} />
       </div>
