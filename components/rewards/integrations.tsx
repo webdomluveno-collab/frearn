@@ -18,10 +18,14 @@ export async function RewardsMarketing() {
         <span className={styles.kicker}>FREEARN WEEKLY REWARDS</span>
         <h2 id="weekly-promo-title">Earn money. Unlock games.</h2>
         <p>
-          Reach {dollars(campaign.milestone)} in eligible weekly earnings and
-          unlock a mystery Steam game. Keep your balance. Up to {campaign.cap}{" "}
-          games per funded place. Enrollment, verification and financial release
-          required.
+          Reach your earning milestone and unlock a mystery Steam game. Your
+          normal earnings stay yours.
+        </p>
+        <p>
+          Every {dollars(campaign.milestone)} in eligible weekly earnings brings
+          another mystery game, up to {campaign.cap} per member. Rewards are
+          subject to eligibility verification; fulfillment may take additional
+          time when compatible games need replenishing.
         </p>
         <Link className={styles.cta} href="/dashboard/rewards">
           Discover Weekly Rewards ↗
@@ -57,7 +61,7 @@ export async function RewardsDashboardPreview({ userId }: { userId: string }) {
           <p>
             {entry
               ? `${entry.entitlements.length} gifts unlocked. Your cash stays yours.`
-              : "A funded place reserves your free milestone gifts."}
+              : "Reach your earning milestone and unlock a mystery Steam game. Your normal earnings stay yours."}
           </p>
           {entry && (
             <progress
