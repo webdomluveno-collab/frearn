@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe,expect,it,vi } from "vitest";
+vi.mock("@/components/rewards/integrations",()=>import("./rewards-fixture"));
 vi.mock("next/navigation",()=>({useRouter:()=>({push:vi.fn(),refresh:vi.fn()})}));
 import Homepage from "@/app/(public)/page";
 import { FaqAccordion } from "@/components/fx/faq";

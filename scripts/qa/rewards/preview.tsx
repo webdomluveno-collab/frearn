@@ -4,6 +4,7 @@ import { RewardsView } from "../../../components/rewards/rewards-view";
 import { FxAppShell } from "../../../components/fx/app-shell";
 import { AppearanceProvider } from "../../../components/theme-controls";
 import { RewardsAdmin } from "../../../components/rewards/admin-view";
+import { buildAnnouncement } from "../../../lib/rewards/announcement";
 import { LaunchBanner } from "../../../components/rewards/launch-banner";
 import {
   INTRO_TERMS,
@@ -138,6 +139,16 @@ if (params.has("configured")) {
     },
   });
 }
+const announcement = buildAnnouncement(
+  null,
+  new Date(
+    params.has("weekly")
+      ? "2026-12-13T23:00:00Z"
+      : params.has("weekend")
+        ? "2026-12-11T12:00:00Z"
+        : "2026-12-09T12:00:00Z",
+  ),
+);
 createRoot(document.getElementById("root")!).render(
   <AppearanceProvider>
     {params.has("marketing") ? (
@@ -145,8 +156,31 @@ createRoot(document.getElementById("root")!).render(
         <p style={{ textAlign: "center", padding: 12 }}>
           DISCONNECTED PREVIEW · synthetic campaign · not a live offer
         </p>
-        <LaunchBanner campaign={launch} />
+        <LaunchBanner campaign={announcement} />
       </div>
+    ) : params.has("announcement-dashboard") ||
+      params.has("announcement-rewards") ? (
+      <FxAppShell
+        email="preview@example.invalid"
+        initial="P"
+        availableCents={2450}
+        rewardsEnabled
+      >
+        <p>DISCONNECTED VISUAL QA · Synthetic account · No live actions</p>
+        {params.has("announcement-dashboard") ? (
+          <>
+            <div className="today-heading">
+              <h1>Hey there. Let’s find your thing.</h1>
+            </div>
+            <LaunchBanner campaign={announcement} compact />
+            <div className="surface" style={{ padding: 28 }}>
+              Your dashboard · Normal earnings stay yours.
+            </div>
+          </>
+        ) : (
+          <LaunchBanner campaign={announcement} heading="h1" />
+        )}
+      </FxAppShell>
     ) : params.has("admin") ? (
       <RewardsAdmin initial={admin} preview />
     ) : (

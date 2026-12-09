@@ -12,6 +12,7 @@ import {
 import { ControlCenterView } from "@/components/admin/control-center-view";
 import { UsersEarningsView } from "@/components/admin/users-earnings-view";
 
+vi.mock("@/components/rewards/integrations",()=>import("./rewards-fixture"));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));

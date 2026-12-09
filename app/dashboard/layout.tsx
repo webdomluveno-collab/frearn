@@ -1,4 +1,3 @@
-import { rewardsEnabled } from "@/lib/rewards/server";
 import type { Metadata } from "next";
 import "../fx/authenticated.css";
 import { redirect } from "next/navigation";
@@ -14,7 +13,11 @@ export const dynamic = "force-dynamic";
 // Private user data: keep the whole authenticated area out of search indexes.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const user = await getSessionUser();
   // Unconfigured (no Supabase) or signed out → sign in.
   if (!user) redirect("/login");
@@ -26,7 +29,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const initial = (name.charAt(0) || "•").toUpperCase();
 
   return (
-    <FxAppShell rewardsEnabled={rewardsEnabled()} email={email} initial={initial} availableCents={summary.availableCents}>
+    <FxAppShell
+      rewardsEnabled
+      email={email}
+      initial={initial}
+      availableCents={summary.availableCents}
+    >
       {children}
     </FxAppShell>
   );
