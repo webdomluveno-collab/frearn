@@ -14,6 +14,7 @@ import { FxAppShell } from "@/components/fx/app-shell";
 import { CommunityInvitation } from "@/components/community-invitation";
 import { TELEGRAM_COMMUNITY_URL } from "@/components/community";
 
+vi.mock("@/components/rewards/integrations",()=>import("./rewards-fixture"));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/dashboard",
   useRouter: () => ({ push: vi.fn() }),

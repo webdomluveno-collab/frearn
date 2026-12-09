@@ -1,4 +1,3 @@
-import { rewardsEnabled } from "@/lib/rewards/server";
 import { RewardsDashboardPreview } from "@/components/rewards/integrations";
 import { CommunityInvitation } from "@/components/community-invitation";
 import Link from "next/link";
@@ -46,6 +45,7 @@ export default async function DashboardOverview() {
           <TallyMark size={36} />
         </span>
       </div>
+      <RewardsDashboardPreview />
       <section className="dashboard-feature" data-reveal>
         <div className="dashboard-discovery">
           <div className="dashboard-discovery-copy">
@@ -136,7 +136,6 @@ export default async function DashboardOverview() {
           </Link>
         </div>
       </section>
-      {rewardsEnabled() && user && <RewardsDashboardPreview userId={user.id} />}
       <CommunityInvitation />
       <div className="overview-bottom" data-reveal>
         <section className="surface recent-panel">

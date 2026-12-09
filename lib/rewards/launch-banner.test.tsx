@@ -8,6 +8,9 @@ import {
   INTRO_TERMS,
   type LaunchPromotion,
 } from "./launch";
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+}));
 const campaign: LaunchPromotion = {
   name: "Grand Opening",
   start: LAUNCH_START,
@@ -62,9 +65,7 @@ it("switches the countdown target to Monday for an active weekend and discloses 
   expect(screen.getByText("The weekend ends in")).toBeInTheDocument();
   expect(screen.getByText("02")).toBeInTheDocument();
   expect(
-    screen.getByText(
-      "Reach your earning milestone and unlock a mystery Steam game. Your normal earnings stay yours.",
-    ),
+    screen.getByText("Keep all your normal earnings. Games are extra rewards."),
   ).toBeInTheDocument();
   expect(
     screen.queryByText(
@@ -72,8 +73,33 @@ it("switches the countdown target to Monday for an active weekend and discloses 
     ),
   ).not.toBeInTheDocument();
   expect(screen.getByText(INTRO_TERMS)).toBeInTheDocument();
-  expect(screen.getByRole("link")).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /Explore Rewards/ })).toHaveAttribute(
     "href",
     "/dashboard/rewards",
   );
+});
+
+it("updates the visible weekend to $10 weekly copy at Monday even before a refresh completes", () => {
+  let clock = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => clock);
+  const boundary = vi.fn();
+  render(
+    <LaunchBanner
+      campaign={{
+        ...campaign,
+        phase: "active",
+        serverTime: "2026-12-13T22:59:59Z",
+      }}
+      onBoundary={boundary}
+    />,
+  );
+  expect(screen.getByRole("heading")).toHaveTextContent("Earn $5.");
+  clock = 1000;
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.getByRole("heading")).toHaveTextContent("Earn $10.");
+  expect(screen.queryByText(/Starts Friday/)).not.toBeInTheDocument();
+  expect(
+    screen.getByText("Participation is currently unavailable"),
+  ).toBeInTheDocument();
+  expect(boundary).toHaveBeenCalledTimes(1);
 });

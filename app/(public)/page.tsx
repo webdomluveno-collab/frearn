@@ -1,4 +1,3 @@
-import { rewardsEnabled } from "@/lib/rewards/server";
 import { RewardsMarketing } from "@/components/rewards/integrations";
 import {
   CommunitySection,
@@ -19,6 +18,8 @@ import { PayoutSlider, PlannedLevels } from "@/components/homepage/experience";
 import { NATIVE_CRYPTO_NAMES, PAYOUT_RULES } from "@/lib/withdrawals";
 import { centsToUsd as money } from "@/lib/money";
 import styles from "./home-redesign.module.css";
+// Calendar announcements must be evaluated on each request, never frozen at build time.
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Freearn | Earn Rewards from Surveys & Online Offers",
   description: `Earn money online with paid surveys and online rewards. Cash out from just ${money(PAYOUT_RULES.revolut.minimumCents)} with Revolut. Native CFX, RVN, 0G, IOTX and XNO survey rewards from ${money(PAYOUT_RULES.cfx.minimumCents)}. Other crypto from ${money(PAYOUT_RULES.sol.minimumCents)}. Manual review before every payout.`,
@@ -189,6 +190,7 @@ export default function HomePage() {
               </svg>
             </div>
           </section>
+          <RewardsMarketing />
           <div className={styles.introStrip}>
             <span>
               YOUR TIME <i aria-hidden="true">✦</i> YOUR PICK{" "}
@@ -488,7 +490,6 @@ export default function HomePage() {
               ))}
             </div>
           </section>
-          {rewardsEnabled() && <RewardsMarketing />}
           <CommunitySection />
           <section id="reward-levels" className={styles.future}>
             <details>
