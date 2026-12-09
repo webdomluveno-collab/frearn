@@ -7,14 +7,14 @@ export const metadata: Metadata = { title: "Control Center | Freearn", robots: {
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export default async function ControlCenterPage({ searchParams }: {
-    searchParams?: {
+    searchParams?: Promise<{
         period?: string | string[];
-    };
+    }>;
 }) {
     const user = await getSessionUser();
     if (!user || !isAdminEmail(user.email))
         notFound();
-    const period = financePeriod(searchParams?.period);
+    const period = financePeriod((await searchParams)?.period);
     const result = await getControlCenter(period);
     return <ControlCenterView result={result} period={period}/>;
 }

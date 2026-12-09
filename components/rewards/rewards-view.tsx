@@ -11,6 +11,7 @@ import {
   type Game,
   type Entry,
 } from "@/lib/rewards/model";
+import { LaunchBanner } from "./launch-banner";
 import { Gift } from "./gift";
 import styles from "./rewards.module.css";
 export async function rewardRequest(action: string, data: unknown = {}) {
@@ -397,42 +398,53 @@ export function RewardsView({
           ISOLATED STAGING PREVIEW · Synthetic data · No live services
         </p>
       )}
-      <header className={styles.hero}>
-        <div>
-          <span className={styles.kicker}>FREEARN WEEKLY REWARDS</span>
-          <h1>
-            A new week.
-            <br />
-            <em>New rewards.</em>
-          </h1>
-          <p>
-            {rules && advertised ? (
-              <>
-                Reach {dollars(interval)} in verified weekly earnings and unlock
-                a mystery Steam game. Keep your earnings. Enjoy something extra.
-              </>
-            ) : (
-              "A little extra, thoughtfully earned. Your collection and previously unlocked gifts stay yours while the next campaign gets ready."
-            )}
-          </p>
-          <div className={styles.tags}>
-            <span>
-              <Icon name="check" size={15} /> Always free
-            </span>
-            <span>
-              <Icon name="wallet" size={15} /> Keep your balance
-            </span>
-            <span>
-              <Icon name="gift" size={15} /> Every gift has a game
-            </span>
+      {data.launch && (
+        <LaunchBanner
+          campaign={data.launch}
+          heading="h1"
+          compact
+          onBoundary={() => void refresh()}
+        />
+      )}
+      {!data.launch && (
+        <header className={styles.hero}>
+          <div>
+            <span className={styles.kicker}>FREEARN WEEKLY REWARDS</span>
+            <h1>
+              A new week.
+              <br />
+              <em>New rewards.</em>
+            </h1>
+            <p>
+              {rules && advertised ? (
+                <>
+                  Reach {dollars(interval)} in verified weekly earnings and
+                  unlock a mystery Steam game. Keep your earnings. Enjoy
+                  something extra.
+                </>
+              ) : (
+                "A little extra, thoughtfully earned. Your collection and previously unlocked gifts stay yours while the next campaign gets ready."
+              )}
+            </p>
+            <div className={styles.tags}>
+              <span>
+                <Icon name="check" size={15} /> Always free
+              </span>
+              <span>
+                <Icon name="wallet" size={15} /> Keep your balance
+              </span>
+              <span>
+                <Icon name="gift" size={15} /> Every gift has a game
+              </span>
+            </div>
           </div>
-        </div>
-        <div className={styles.heroArt}>
-          <span className={styles.orbit}>SOMETHING GOOD, JUST FOR YOU</span>
-          <Gift className={styles.heroGift} />
-          <span className={styles.artLabel}>YOUR EARNINGS UNLOCK MORE ✦</span>
-        </div>
-      </header>
+          <div className={styles.heroArt}>
+            <span className={styles.orbit}>SOMETHING GOOD, JUST FOR YOU</span>
+            <Gift className={styles.heroGift} />
+            <span className={styles.artLabel}>YOUR EARNINGS UNLOCK MORE ✦</span>
+          </div>
+        </header>
+      )}
       <div className={styles.weekBar}>
         <div>
           <span className={styles.kicker}>

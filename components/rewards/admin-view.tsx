@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DEFAULT_RULES, dollars, type Rules } from "@/lib/rewards/model";
 import { parseKeyCsv } from "@/lib/rewards/validation";
 import styles from "./rewards.module.css";
+import { LaunchAdmin } from "./launch-admin";
 type KeyRow = {
   id: string;
   title: string;
@@ -17,6 +18,13 @@ type KeyRow = {
   period_id: string | null;
 };
 export interface AdminSnapshot {
+  launch?: {
+    intro_id: string;
+    regular_id: string;
+    approved_at: string | null;
+  } | null;
+  launch_backups?: number;
+  launch_backup_ids?: string[];
   config: { settings: Rules; effective_at: string } | null;
   paused: boolean;
   inventory: KeyRow[];
@@ -127,6 +135,7 @@ export function RewardsAdmin({
         if (!response.ok)
           throw new Error("Refresh management to see the saved operation.");
         setData(await response.json());
+        setSelection([]);
         setMessage("Saved and audited.");
       }
       return result;
@@ -207,6 +216,7 @@ export function RewardsAdmin({
           </p>
         </div>
       </section>
+      <LaunchAdmin data={data} selection={selection} busy={busy} run={run} />
       <div className={styles.lowerGrid}>
         <section>
           <h2>Next campaign rules</h2>
@@ -743,7 +753,11 @@ export function RewardsAdmin({
               >
                 <option value="">Choose available stock</option>
                 {data.inventory
-                  .filter((k) => k.status === "available" && !k.period_id)
+                  .filter(
+                    (k) =>
+                      (k.status === "available" && !k.period_id) ||
+                      data.launch_backup_ids?.includes(k.id),
+                  )
                   .map((k) => (
                     <option key={k.id} value={k.id}>
                       {k.id} · {k.title} · {k.region}
@@ -809,7 +823,11 @@ export function RewardsAdmin({
               >
                 <option value="">Choose unused key</option>
                 {data.inventory
-                  .filter((k) => k.status === "available" && !k.period_id)
+                  .filter(
+                    (k) =>
+                      (k.status === "available" && !k.period_id) ||
+                      data.launch_backup_ids?.includes(k.id),
+                  )
                   .map((k) => (
                     <option key={k.id} value={k.id}>
                       {k.id} · {k.title} · {k.region}

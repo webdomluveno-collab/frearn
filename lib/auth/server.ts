@@ -27,8 +27,8 @@ export function isSupabaseConfigured(): boolean {
 }
 
 /** Cookie-aware server client for Server Components / Route Handlers. */
-export function getSupabaseServer() {
-  const cookieStore = cookies();
+export async function getSupabaseServer() {
+  const cookieStore = await cookies();
   return createServerClient(supabaseUrl(), supabaseAnonKey(), {
     cookies: {
       getAll: () => cookieStore.getAll(),
@@ -58,7 +58,7 @@ export function getSupabaseAdmin() {
 /** Authenticated user from trusted server session, or null. Never trust client input. */
 export async function getSessionUser(): Promise<SessionUser | null> {
   if (!isSupabaseConfigured()) return null;
-  const supabase = getSupabaseServer();
+  const supabase = await getSupabaseServer();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;
   return { id: data.user.id, email: data.user.email ?? null };

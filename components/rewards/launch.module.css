@@ -1,0 +1,283 @@
+.banner {
+  color: var(--text, #25213b);
+  background: var(--surface, #fffdfb);
+  border: 1px solid var(--line, #e3dced);
+  border-radius: 24px;
+  padding: 48px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 30px;
+  max-width: 1280px;
+  margin: 32px auto;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font, Arial, sans-serif);
+}
+.eyebrow {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin-bottom: 22px;
+  line-height: 1.7;
+}
+.banner .copy :is(h1, h2) {
+  font-family: var(--display), Impact, sans-serif;
+  font-size: clamp(48px, 5.2vw, 80px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin: 0 0 24px;
+}
+.copy :is(h1, h2) em {
+  font-style: normal;
+  color: var(--signature, #5940c5);
+}
+.copy > p {
+  font-size: 15px;
+  line-height: 1.8;
+  max-width: 510px;
+  color: var(--muted, #665a79);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0;
+}
+.badges span {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 8px 11px;
+  background: var(--brand-soft, #ece5ff);
+  border-radius: 6px;
+}
+.clockLabel {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin: 26px 0 12px;
+}
+.clock {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 26px;
+}
+.clock span {
+  display: grid;
+  gap: 6px;
+  min-width: 40px;
+  text-align: center;
+}
+.clock b {
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.clock small {
+  font-size: 10px;
+  color: var(--muted, #665a79);
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 14px 20px;
+  border-radius: 10px;
+  background: #c5b4ff;
+  color: #25213b;
+  font-weight: 750;
+  text-decoration: none;
+  font-size: 13px;
+  transition: transform 0.2s;
+}
+.cta:hover {
+  transform: translateY(-2px);
+}
+.cta:focus-visible,
+.banner summary:focus-visible {
+  outline: 3px solid #9777f1;
+  outline-offset: 4px;
+}
+.copy > .fine {
+  font-size: 10px;
+  line-height: 1.8;
+  margin: 18px 0 0;
+}
+.art {
+  align-self: center;
+  position: relative;
+  min-width: 0;
+}
+.art:before {
+  content: "";
+  position: absolute;
+  inset: 30px 0 20px;
+  border-radius: 50% 50% 40% 40%;
+  background: #e5dcfa;
+  transform: rotate(-8deg);
+}
+.art svg {
+  position: relative;
+  width: 100%;
+  filter: drop-shadow(0 10px 24px #29143c18);
+  animation: grandFloat 6s ease-in-out infinite;
+}
+.seal {
+  position: absolute;
+  right: 0;
+  top: -25px;
+  z-index: 1;
+  background: #c5eddf;
+  color: #2c4d40;
+  padding: 22px 18px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.7;
+  border-radius: 50%;
+  text-align: center;
+  transform: rotate(8deg);
+}
+.ticket {
+  position: absolute;
+  left: 8px;
+  bottom: 15px;
+  background: #ffe0cc;
+  padding: 14px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #654034;
+  transform: rotate(-5deg);
+}
+.next {
+  grid-column: 1/-1;
+  padding-top: 26px;
+  border-top: 1px solid var(--line, #e3dced);
+}
+.next > b {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.next p {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted, #665a79);
+  max-width: 850px;
+  margin: 10px 0;
+}
+.next > span {
+  font-size: 10px;
+  font-weight: 700;
+}
+.next summary {
+  font-size: 11px;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 15px 0;
+}
+.compact {
+  padding: 26px;
+  margin: 24px 0;
+  gap: 24px;
+}
+.compact .copy :is(h1, h2) {
+  font-size: 44px;
+}
+.compact .art {
+  max-width: 240px;
+  justify-self: center;
+}
+.compact .next {
+  padding-top: 18px;
+}
+.compact .clock {
+  gap: 15px;
+}
+.compact .copy > p {
+  font-size: 12px;
+}
+.compact .copy > .fine {
+  font-size: 10px;
+}
+.compact .clockLabel {
+  margin-top: 16px;
+}
+@keyframes grandFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (max-width: 650px) {
+  .banner {
+    padding: 28px 22px;
+    margin: 24px 16px;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    border-radius: 18px;
+  }
+  .banner .copy :is(h1, h2) {
+    font-size: 54px;
+  }
+  .copy > p {
+    font-size: 14px;
+  }
+  .clock {
+    gap: 22px;
+  }
+  .art {
+    max-width: 300px;
+    width: 100%;
+    justify-self: center;
+  }
+  .art svg {
+    max-height: 280px;
+  }
+  .seal {
+    font-size: 8px;
+    padding: 16px;
+    top: 0;
+  }
+  .ticket {
+    font-size: 8px;
+    bottom: 10px;
+  }
+  .next > b {
+    font-size: 21px;
+  }
+  .compact {
+    margin-inline: 0;
+  }
+  .compact .copy :is(h1, h2) {
+    font-size: 48px;
+  }
+  .compact .art {
+    display: none;
+  }
+  .eyebrow {
+    font-size: 9px;
+    max-width: 250px;
+  }
+  .badges {
+    gap: 8px;
+  }
+  .badges span {
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art svg,
+  .cta {
+    animation: none;
+    transition: none;
+  }
+}

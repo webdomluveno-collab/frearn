@@ -80,6 +80,24 @@ export const userAction = z.discriminatedUnion("action", [
 ]);
 export const adminAction = z.discriminatedUnion("action", [
   z.object({
+    action: z.literal("admin_launch_setup"),
+    intro: rulesSchema,
+    regular: rulesSchema,
+  }),
+  z.object({
+    action: z.literal("admin_launch_fund"),
+    period: uuid,
+    ids: z.array(uuid).min(1).max(200),
+  }),
+  z.object({
+    action: z.literal("admin_launch_backups"),
+    ids: z.array(uuid).min(1).max(200),
+  }),
+  z.object({
+    action: z.literal("admin_launch_approve"),
+    confirmation: z.literal("APPROVE FUNDED GRAND OPENING"),
+  }),
+  z.object({
     action: z.literal("admin_reserved_replace"),
     id: uuid,
     key: uuid,

@@ -59,6 +59,7 @@ export interface Game {
   disputed: boolean;
 }
 export interface RewardSummary {
+  launch?: import("./launch").LaunchPromotion | null;
   serverTime: string;
   period: {
     id: string;

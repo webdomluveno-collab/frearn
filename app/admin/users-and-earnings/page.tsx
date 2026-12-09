@@ -12,15 +12,16 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function UsersAndEarningsPage({ searchParams }: {
-  searchParams?: { q?: string | string[]; sort?: string | string[]; page?: string | string[] };
+  searchParams?: Promise<{ q?: string | string[]; sort?: string | string[]; page?: string | string[] }>;
 }) {
   const user = await getSessionUser();
   if (!user || !isAdminEmail(user.email)) notFound();
 
+  const query = await searchParams;
   const report = await getUserEarningsPage({
-    query: searchParams?.q,
-    sort: searchParams?.sort,
-    page: searchParams?.page,
+    query: query?.q,
+    sort: query?.sort,
+    page: query?.page,
   });
   return <UsersEarningsView report={report} />;
 }

@@ -95,3 +95,34 @@ it("never returns raw backend errors or ciphertext", async () => {
   );
   expect(await r.json()).toEqual({ error: "rewards_unavailable" });
 });
+it("bounds inventory collections before schema traversal, without trusting Content-Length", async () => {
+  auth.isAdminEmail.mockReturnValue(true);
+  const arrays = {
+    action: "admin_launch_fund",
+    period: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+    ids: Array.from({ length: 201 }, () => null),
+  };
+  expect((await adminPost(request(arrays))).status).toBe(400);
+  expect(
+    (
+      await adminPost(
+        request({
+          action: "admin_launch_setup",
+          intro: { providers: Array(6).fill(null) },
+        }),
+      )
+    ).status,
+  ).toBe(400);
+  expect(
+    (
+      await adminPost(
+        request({
+          action: "admin_import",
+          keys: [],
+          padding: "x".repeat(150001),
+        }),
+      )
+    ).status,
+  ).toBe(400);
+  expect(backend.rewardRpc).not.toHaveBeenCalled();
+});

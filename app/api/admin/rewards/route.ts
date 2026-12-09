@@ -36,7 +36,29 @@ export async function POST(req: Request) {
       { status: 400, headers },
     );
   try {
-    const parsed = adminAction.safeParse(await req.json());
+    const raw = await req.text();
+    if (raw.length > 150000)
+      return NextResponse.json(
+        { error: "invalid_request" },
+        { status: 400, headers },
+      );
+    const input = JSON.parse(raw);
+    // Bound collections before Zod 3 can accumulate per-element validation issues.
+    if (
+      [input?.ids, input?.keys].some(
+        (v) => Array.isArray(v) && v.length > 200,
+      ) ||
+      [
+        input?.intro?.providers,
+        input?.regular?.providers,
+        input?.settings?.providers,
+      ].some((v) => Array.isArray(v) && v.length > 5)
+    )
+      return NextResponse.json(
+        { error: "invalid_request" },
+        { status: 400, headers },
+      );
+    const parsed = adminAction.safeParse(input);
     if (!parsed.success)
       return NextResponse.json(
         { error: "invalid_request" },

@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+import { render, screen, act, cleanup } from "@testing-library/react";
+import { beforeEach, afterEach, it, expect, vi } from "vitest";
+import { LaunchBanner } from "@/components/rewards/launch-banner";
+import {
+  LAUNCH_START,
+  LAUNCH_END,
+  INTRO_TERMS,
+  type LaunchPromotion,
+} from "./launch";
+const campaign: LaunchPromotion = {
+  name: "Grand Opening",
+  start: LAUNCH_START,
+  end: LAUNCH_END,
+  phase: "upcoming",
+  serverTime: "2026-12-10T22:59:58.000Z",
+  milestone: 500,
+  cap: 1,
+  seats: 5,
+  regularSeats: 5,
+  regularCap: 4,
+  terms: INTRO_TERMS,
+  regularTerms: "Regular fixture terms",
+};
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+it("uses server clock plus monotonic elapsed time despite a wrong device date", () => {
+  let clock = 0;
+  vi.spyOn(performance, "now").mockImplementation(() => clock);
+  vi.setSystemTime(new Date("2038-01-01"));
+  const boundary = vi.fn();
+  render(
+    <LaunchBanner campaign={campaign} onBoundary={boundary} heading="h1" />,
+  );
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+    "Earn $5.",
+  );
+  expect(screen.getByText("02")).toBeInTheDocument();
+  clock = 1000;
+  act(() => vi.advanceTimersByTime(1000));
+  expect(screen.getByText("01")).toBeInTheDocument();
+  clock = 2000;
+  act(() => vi.advanceTimersByTime(1000));
+  expect(boundary).toHaveBeenCalledTimes(1);
+  clock = 5000;
+  act(() => vi.advanceTimersByTime(3000));
+  expect(boundary).toHaveBeenCalledTimes(1);
+});
+it("switches the countdown target to Monday for an active weekend and discloses terms/capacity", () => {
+  vi.spyOn(performance, "now").mockReturnValue(0);
+  render(
+    <LaunchBanner
+      campaign={{
+        ...campaign,
+        phase: "active",
+        serverTime: "2026-12-13T22:59:58Z",
+      }}
+      onBoundary={vi.fn()}
+    />,
+  );
+  expect(screen.getByText("The weekend ends in")).toBeInTheDocument();
+  expect(screen.getByText("02")).toBeInTheDocument();
+  expect(screen.getByText(/5 funded introductory places/)).toBeInTheDocument();
+  expect(screen.getByText(INTRO_TERMS)).toBeInTheDocument();
+  expect(screen.getByRole("link")).toHaveAttribute(
+    "href",
+    "/dashboard/rewards",
+  );
+});

@@ -1,3 +1,4 @@
+import { LaunchBanner } from "./launch-banner";
 import Link from "next/link";
 import {
   rewardPromotion,
@@ -10,6 +11,7 @@ import styles from "./rewards.module.css";
 export async function RewardsMarketing() {
   const campaign = await rewardPromotion();
   if (!campaign) return null;
+  if ("phase" in campaign) return <LaunchBanner campaign={campaign} />;
   return (
     <section className={styles.promo} aria-labelledby="weekly-promo-title">
       <div>
@@ -38,7 +40,10 @@ export async function RewardsDashboardPreview({ userId }: { userId: string }) {
   try {
     const data = await rewardSummary(userId),
       entry = data.entries.find((e) => e.period_id === data.period?.id);
-    if (!entry && !(await rewardPromotion())) return null;
+    const promotion = await rewardPromotion();
+    if (promotion && "phase" in promotion)
+      return <LaunchBanner campaign={promotion} compact />;
+    if (!entry && !promotion) return null;
     return (
       <section className={`${styles.root} ${styles.compact}`}>
         <Gift small />
