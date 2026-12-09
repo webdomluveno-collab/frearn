@@ -17,14 +17,15 @@ const messages: Record<string,string> = {
   not_found:"Reward not found.",invalid:"Invalid review request.",
   not_reconciled:"Confirm the received payout before approving.",
 };
-export default async function MoneyRainAdmin({searchParams}:{searchParams?:{result?:string}}) {
+export default async function MoneyRainAdmin({searchParams}:{searchParams?:Promise<{result?:string}>}) {
   const user=await getSessionUser();
-  if (!user || !isAdminEmail(user.email) || !moneyRainReviewReady(headers().get("host"))) notFound();
-  const release=canReleaseMoneyRain(headers().get("host"));
+  if (!user || !isAdminEmail(user.email) || !moneyRainReviewReady((await headers()).get("host"))) notFound();
+  const release=canReleaseMoneyRain((await headers()).get("host"));
   const {data,error}=await getSupabaseAdmin().from("moneyrain_reward_reviews")
     .select("view_id,ad_type,gross_units,state,received_at,moneyrain_identities(user_id)")
     .eq("state","pending").order("received_at",{ascending:true}).limit(75);
-  const message=searchParams?.result && Object.hasOwn(messages,searchParams.result) ? messages[searchParams.result] : null;
+  const query=await searchParams;
+  const message=query?.result && Object.hasOwn(messages,query.result) ? messages[query.result] : null;
   return <main className="container admin-workspace moneyrain-workspace space-y-6 p-6">
     <nav className="operations-heading" aria-label="Admin navigation"><Link href="/admin" className="text-link">← Admin workspace</Link><ThemeControl /></nav>
     <h1 className="text-2xl font-bold">MoneyRain rewards</h1>

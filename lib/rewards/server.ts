@@ -53,6 +53,25 @@ export async function rewardRpc(
       "report_required",
       "timezone_locked_after_configuration",
       "duplicate_keys",
+      "launch_setup_closed",
+      "launch_already_configured",
+      "invalid_launch_rules",
+      "invalid_regular_rules",
+      "invalid_launch_period",
+      "launch_unavailable",
+      "intro_not_funded",
+      "regular_not_funded",
+      "replacement_stock_required",
+      "replacement_budget_required",
+      "explicit_approval_required",
+      "protected_replacement_stock",
+      "invalid_flexible_period",
+      "funding_required",
+      "invalid_funding",
+      "estimate_immutable",
+      "verified_funding_required",
+      "verified_initial_inventory_required",
+      "use_shared_inventory",
     ];
     throw new RewardsError(
       known.find((e) => error.message.includes(e)) ?? "rewards_unavailable",
@@ -64,11 +83,15 @@ export async function rewardRpc(
 export async function rewardSummary(user: string): Promise<RewardSummary> {
   return rewardRpc(user, "summary");
 }
-export async function rewardPromotion(): Promise<{
-  milestone: number;
-  cap: number;
-  terms: string;
-} | null> {
+export async function rewardPromotion(): Promise<
+  | import("./launch").LaunchPromotion
+  | {
+      milestone: number;
+      cap: number;
+      terms: string;
+    }
+  | null
+> {
   if (!rewardsEnabled()) return null;
   unstable_noStore();
   try {

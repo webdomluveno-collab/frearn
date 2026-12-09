@@ -4,6 +4,7 @@ import Link from "next/link";
 import { DEFAULT_RULES, dollars, type Rules } from "@/lib/rewards/model";
 import { parseKeyCsv } from "@/lib/rewards/validation";
 import styles from "./rewards.module.css";
+import { LaunchAdmin } from "./launch-admin";
 type KeyRow = {
   id: string;
   title: string;
@@ -17,6 +18,42 @@ type KeyRow = {
   period_id: string | null;
 };
 export interface AdminSnapshot {
+  fulfillment?: {
+    participants: number;
+    completed_intro: number;
+    entitlements: number;
+    available_keys: number;
+    outstanding: number;
+    additional_keys: number;
+    replenishment_cost_cents: number;
+    outstanding_liability_cents: number;
+    committed_cents: number;
+    budget_cents: number;
+    expenditure_cents: number;
+  };
+  flexible?: {
+    period_id: string;
+    starts_at: string;
+    budget_cents: number;
+    unit_cost_cents: number;
+    committed_cents: number;
+    enrollment_paused: boolean;
+    participants: number;
+    completed_intro: number;
+    entitlements: number;
+    outstanding: number;
+    available_keys: number;
+    additional_keys: number;
+    expenditure_cents: number;
+    outstanding_liability_cents: number;
+  }[];
+  launch?: {
+    intro_id: string;
+    regular_id: string;
+    approved_at: string | null;
+  } | null;
+  launch_backups?: number;
+  launch_backup_ids?: string[];
   config: { settings: Rules; effective_at: string } | null;
   paused: boolean;
   inventory: KeyRow[];
@@ -127,6 +164,7 @@ export function RewardsAdmin({
         if (!response.ok)
           throw new Error("Refresh management to see the saved operation.");
         setData(await response.json());
+        setSelection([]);
         setMessage("Saved and audited.");
       }
       return result;
@@ -148,7 +186,9 @@ export function RewardsAdmin({
       )}
       <Link href="/admin/control-center">← Control Center</Link>
       <header className={styles.sectionTitle}>
-        <h1 style={{ fontSize: 60 }}>Rewards Management</h1>
+        <h1 style={{ fontSize: 60, overflowWrap: "anywhere" }}>
+          Rewards Management
+        </h1>
         <span>NO CASH LEDGER OPERATIONS</span>
       </header>
       <p>
@@ -207,6 +247,7 @@ export function RewardsAdmin({
           </p>
         </div>
       </section>
+      <LaunchAdmin data={data} selection={selection} busy={busy} run={run} />
       <div className={styles.lowerGrid}>
         <section>
           <h2>Next campaign rules</h2>
@@ -256,19 +297,24 @@ export function RewardsAdmin({
                 ["capacity", "Maximum weekly participants"],
                 ["budget_cents", "Weekly budget (USD cents)"],
               ] as const
-            ).map(([key, label]) => (
-              <label key={key}>
-                {label}
-                <input
-                  required
-                  type="number"
-                  min={key === "budget_cents" ? 0 : 1}
-                  step="1"
-                  value={rules[key]}
-                  onChange={(e) => field(key, e.target.valueAsNumber)}
-                />
-              </label>
-            ))}
+            )
+              .filter(
+                ([key]) =>
+                  key !== "capacity" || rules.fulfillment_model !== "flexible",
+              )
+              .map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    required
+                    type="number"
+                    min={key === "budget_cents" ? 0 : 1}
+                    step="1"
+                    value={rules[key]}
+                    onChange={(e) => field(key, e.target.valueAsNumber)}
+                  />
+                </label>
+              ))}
             <fieldset>
               <legend>Eligible providers (does not enable integrations)</legend>
               {DEFAULT_RULES.providers.map((provider) => (
@@ -433,33 +479,64 @@ export function RewardsAdmin({
               </button>
             </>
           )}
-          <h2 style={{ marginTop: 35 }}>Fund a calendar week</h2>
-          <p>
-            Select available keys below. Funding counts their full acquisition
-            costs against the week’s budget. Enrollment reserves up to the
-            per-user cap. Global stock is required for public promotion; country
-            stock can fulfill compatible members.
-          </p>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void run("admin_fund", { week, ids: selection });
-            }}
-          >
-            <label>
-              Week timestamp (ISO with timezone)
-              <input
-                required
-                value={week}
-                onChange={(e) => setWeek(e.target.value)}
-                placeholder="2026-12-14T00:00:00+01:00"
-              />
-            </label>
-            <p>{selection.length} keys selected</p>
-            <button disabled={busy || !selection.length}>
-              Reserve selected stock for week
-            </button>
-          </form>
+          {rules.fulfillment_model === "flexible" ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run("admin_flex_prepare_week", { week });
+              }}
+            >
+              <h2 style={{ marginTop: 35 }}>Prepare future weekly funding</h2>
+              <p>
+                Create the next Monday period from its published rules, then
+                approve its liability budget above. Existing periods stay
+                unchanged. Keys stay in the shared inventory.
+              </p>
+              <label>
+                Future Monday (ISO timestamp with timezone)
+                <input
+                  required
+                  value={week}
+                  onChange={(e) => setWeek(e.target.value)}
+                  placeholder="2026-12-21T00:00:00+01:00"
+                />
+              </label>
+              <button disabled={busy}>
+                Prepare weekly funding · no activation
+              </button>
+            </form>
+          ) : (
+            <>
+              {" "}
+              <h2 style={{ marginTop: 35 }}>Fund a calendar week</h2>
+              <p>
+                Select available keys below. Funding counts their full
+                acquisition costs against the week’s budget. Enrollment reserves
+                up to the per-user cap. Global stock is required for public
+                promotion; country stock can fulfill compatible members.
+              </p>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void run("admin_fund", { week, ids: selection });
+                }}
+              >
+                <label>
+                  Week timestamp (ISO with timezone)
+                  <input
+                    required
+                    value={week}
+                    onChange={(e) => setWeek(e.target.value)}
+                    placeholder="2026-12-14T00:00:00+01:00"
+                  />
+                </label>
+                <p>{selection.length} keys selected</p>
+                <button disabled={busy || !selection.length}>
+                  Reserve selected stock for week
+                </button>
+              </form>
+            </>
+          )}
         </section>
       </div>
       <section>
@@ -743,7 +820,11 @@ export function RewardsAdmin({
               >
                 <option value="">Choose available stock</option>
                 {data.inventory
-                  .filter((k) => k.status === "available" && !k.period_id)
+                  .filter(
+                    (k) =>
+                      (k.status === "available" && !k.period_id) ||
+                      data.launch_backup_ids?.includes(k.id),
+                  )
                   .map((k) => (
                     <option key={k.id} value={k.id}>
                       {k.id} · {k.title} · {k.region}
@@ -809,7 +890,11 @@ export function RewardsAdmin({
               >
                 <option value="">Choose unused key</option>
                 {data.inventory
-                  .filter((k) => k.status === "available" && !k.period_id)
+                  .filter(
+                    (k) =>
+                      (k.status === "available" && !k.period_id) ||
+                      data.launch_backup_ids?.includes(k.id),
+                  )
                   .map((k) => (
                     <option key={k.id} value={k.id}>
                       {k.id} · {k.title} · {k.region}

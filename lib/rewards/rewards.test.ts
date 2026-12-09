@@ -110,14 +110,14 @@ describe("integer eligibility and limited user inputs", () => {
         },
       ],
     };
-    expect(milestoneState(e, 1)).toBe("Awaiting financial approval");
+    expect(milestoneState(e, 1)).toBe("Being verified");
     expect(milestoneState(e, 2)).toBe("Pending verification");
     expect(milestoneState(e, 3)).toBe("Locked");
     e.released = true;
     e.reconciled_cents = 1000;
     expect(milestoneState(e, 1)).toBe("Ready to claim");
     e.entitlements[0].stock = false;
-    expect(milestoneState(e, 1)).toBe("Awaiting stock");
+    expect(milestoneState(e, 1)).toBe("Your game is being prepared");
     e.entitlements[0].disputed = true;
     expect(milestoneState(e, 1)).toBe("Under review");
     e.entitlements[0].claimed = true;

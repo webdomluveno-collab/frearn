@@ -10,7 +10,7 @@ import { settleWithdrawal } from "@/lib/db/withdrawals";
  */
 export async function POST(
   _req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const user = await getSessionUser();
   if (!isAdminEmail(user?.email)) {
@@ -25,7 +25,7 @@ export async function POST(
 
   let result;
   try {
-    result = await settleWithdrawal(params.id, "paid", user!.email ?? user!.id);
+    result = await settleWithdrawal((await params).id, "paid", user!.email ?? user!.id);
   } catch {
     return NextResponse.json({ error: "unavailable" }, { status: 503 });
   }

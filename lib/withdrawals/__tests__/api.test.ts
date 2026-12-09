@@ -193,7 +193,7 @@ describe("withdrawal integration guard", () => {
 });
 
 describe("admin withdrawal actions", () => {
-  const ctx = { params: { id: "req-1" } };
+  const ctx = { params: Promise.resolve({ id: "req-1" }) };
 
   it("24/25. normal user cannot approve or reject (404, deny-by-default)", async () => {
     mockedSession.mockResolvedValue({ id: UID, email: "user@x.co" });

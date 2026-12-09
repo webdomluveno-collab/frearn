@@ -11,6 +11,7 @@ import {
   type Game,
   type Entry,
 } from "@/lib/rewards/model";
+import { LaunchBanner } from "./launch-banner";
 import { Gift } from "./gift";
 import styles from "./rewards.module.css";
 export async function rewardRequest(action: string, data: unknown = {}) {
@@ -21,8 +22,23 @@ export async function rewardRequest(action: string, data: unknown = {}) {
     cache: "no-store",
   });
   const result = await response.json();
-  if (!response.ok)
-    throw new Error(result.error?.replaceAll("_", " ") ?? "Please try again.");
+  if (!response.ok) {
+    const friendly: Record<string, string> = {
+      awaiting_stock:
+        "Your game is being prepared. Your earned reward is saved; please check back soon.",
+      awaiting_reconciliation:
+        "We’re checking your eligible earnings. Your earned reward stays yours.",
+      awaiting_release:
+        "Your reward is being verified. Please check back soon.",
+      campaign_paused:
+        "New participation is taking a short break. Your earned rewards stay yours.",
+    };
+    throw new Error(
+      friendly[result.error] ??
+        result.error?.replaceAll("_", " ") ??
+        "Please try again.",
+    );
+  }
   return result;
 }
 function Clock({
@@ -345,7 +361,11 @@ export function RewardsView({
   }
   function journey(e: Entry) {
     return (
-      <ol className={styles.journey}>
+      <ol
+        className={styles.journey}
+        tabIndex={0}
+        aria-label="Reward milestones"
+      >
         {Array.from(
           { length: Math.min(e.settings.user_cap, 8) },
           (_, i) => i + 1,
@@ -386,7 +406,12 @@ export function RewardsView({
     );
   }
   const advertised =
-    !!entry || !!(period && !period.paused && period.seats > 0);
+    !!entry ||
+    !!(
+      period &&
+      !period.paused &&
+      (period.accepting ?? (period.seats ?? 0) > 0)
+    );
   const confirmed = entry?.confirmed_cents ?? 0,
     interval = rules?.milestone_cents ?? 1000,
     max = rules?.user_cap ?? 0;
@@ -397,42 +422,53 @@ export function RewardsView({
           ISOLATED STAGING PREVIEW · Synthetic data · No live services
         </p>
       )}
-      <header className={styles.hero}>
-        <div>
-          <span className={styles.kicker}>FREEARN WEEKLY REWARDS</span>
-          <h1>
-            A new week.
-            <br />
-            <em>New rewards.</em>
-          </h1>
-          <p>
-            {rules && advertised ? (
-              <>
-                Reach {dollars(interval)} in verified weekly earnings and unlock
-                a mystery Steam game. Keep your earnings. Enjoy something extra.
-              </>
-            ) : (
-              "A little extra, thoughtfully earned. Your collection and previously unlocked gifts stay yours while the next campaign gets ready."
-            )}
-          </p>
-          <div className={styles.tags}>
-            <span>
-              <Icon name="check" size={15} /> Always free
-            </span>
-            <span>
-              <Icon name="wallet" size={15} /> Keep your balance
-            </span>
-            <span>
-              <Icon name="gift" size={15} /> Every gift has a game
-            </span>
+      {data.launch && (
+        <LaunchBanner
+          campaign={data.launch}
+          heading="h1"
+          compact
+          onBoundary={() => void refresh()}
+        />
+      )}
+      {!data.launch && (
+        <header className={styles.hero}>
+          <div>
+            <span className={styles.kicker}>FREEARN WEEKLY REWARDS</span>
+            <h1>
+              A new week.
+              <br />
+              <em>New rewards.</em>
+            </h1>
+            <p>
+              {rules && advertised ? (
+                <>
+                  Reach {dollars(interval)} in verified weekly earnings and
+                  unlock a mystery Steam game. Keep your earnings. Enjoy
+                  something extra.
+                </>
+              ) : (
+                "A little extra, thoughtfully earned. Your collection and previously unlocked gifts stay yours while the next campaign gets ready."
+              )}
+            </p>
+            <div className={styles.tags}>
+              <span>
+                <Icon name="check" size={15} /> Always free
+              </span>
+              <span>
+                <Icon name="wallet" size={15} /> Keep your balance
+              </span>
+              <span>
+                <Icon name="gift" size={15} /> Every gift has a game
+              </span>
+            </div>
           </div>
-        </div>
-        <div className={styles.heroArt}>
-          <span className={styles.orbit}>SOMETHING GOOD, JUST FOR YOU</span>
-          <Gift className={styles.heroGift} />
-          <span className={styles.artLabel}>YOUR EARNINGS UNLOCK MORE ✦</span>
-        </div>
-      </header>
+          <div className={styles.heroArt}>
+            <span className={styles.orbit}>SOMETHING GOOD, JUST FOR YOU</span>
+            <Gift className={styles.heroGift} />
+            <span className={styles.artLabel}>YOUR EARNINGS UNLOCK MORE ✦</span>
+          </div>
+        </header>
+      )}
       <div className={styles.weekBar}>
         <div>
           <span className={styles.kicker}>
@@ -486,19 +522,21 @@ export function RewardsView({
               <div>
                 <span className={styles.kicker}>YOUR PLACE AT THE TABLE</span>
                 <h2>
-                  {period && !period.paused && period.seats > 0
+                  {period &&
+                  !period.paused &&
+                  (period.accepting ?? (period.seats ?? 0) > 0)
                     ? "A game for every milestone."
                     : "The next good thing is on its way."}
                 </h2>
                 <p>
                   {period && !period.paused
-                    ? `${period.seats} funded places available. Up to ${max} games per person this week. Your stock is reserved when you join.`
+                    ? "Reach your earning milestone and unlock a mystery Steam game. Your normal earnings stay yours."
                     : "New enrollment is paused. Existing unlocked rewards remain available."}
                 </p>
               </div>
               {period &&
                 !period.paused &&
-                period.seats > 0 &&
+                (period.accepting ?? (period.seats ?? 0) > 0) &&
                 !data.blocked && (
                   <div>
                     <label className={styles.check}>
@@ -561,7 +599,7 @@ export function RewardsView({
                         entry.entitlements.filter(
                           (t) =>
                             milestoneState(entry, t.milestone, data.blocked) ===
-                            "Awaiting financial approval",
+                            "Being verified",
                         ).length
                       }
                     </dd>
@@ -582,9 +620,9 @@ export function RewardsView({
               </span>
               <h2>A real game in every gift.</h2>
               <p>
-                Games are assigned on the server from your reserved pool. We
-                avoid duplicate titles where stock allows. No paid openings,
-                rarity tiers or rerolls.
+                Your mystery game is prepared after eligibility verification. We
+                avoid duplicate titles where possible. No paid openings, rarity
+                tiers or rerolls.
               </p>
               <details>
                 <summary>Explore this week’s game pool</summary>
@@ -598,8 +636,8 @@ export function RewardsView({
                   </ul>
                 ) : (
                   <p>
-                    The public pool is being prepared. Your reserved gifts
-                    remain available.
+                    New adventures are being prepared. Your earned gifts remain
+                    available.
                   </p>
                 )}
               </details>
@@ -687,10 +725,10 @@ export function RewardsView({
               time, including daylight saving changes.
             </p>
             <p>
-              Financial release is separate from progress.{" "}
+              Your reward is saved while we check the details.{" "}
               {rules?.require_settlement
-                ? "An administrator must reconcile provider payment before release."
-                : "This campaign does not require settlement before release."}{" "}
+                ? "We’re verifying your eligible earnings. Your earned reward stays yours."
+                : "We’ll let you know when your gift is ready."}{" "}
               Unlocked gifts never expire.
             </p>
           </details>
@@ -771,7 +809,9 @@ export function RewardsView({
               </details>
             ))
           ) : (
-            <p>Your challenge history starts when you join a funded week.</p>
+            <p>
+              Your challenge history starts when you join a weekly challenge.
+            </p>
           )}
         </section>
       )}
