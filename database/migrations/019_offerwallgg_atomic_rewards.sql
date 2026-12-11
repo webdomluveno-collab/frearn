@@ -32,7 +32,10 @@ declare
 begin
   -- Verifying the JWT claim as well as revoking grants below provides
   -- defense in depth for SECURITY DEFINER running as postgres.
-  if current_setting('request.jwt.claim.role', true) is distinct from 'service_role' then
+  if coalesce(
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role',
+    nullif(current_setting('request.jwt.claim.role', true), '')
+  ) is distinct from 'service_role' then
     raise exception 'offerwallgg_unauthorized' using errcode='P0001';
   end if;
   if p_user_id is null or p_tx_id is null or p_tx_id !~ '^[a-zA-Z0-9_-]{1,64}$'
