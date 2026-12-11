@@ -40,16 +40,17 @@ async function handle(params: URLSearchParams, req: Request): Promise<Response> 
   if (f.test === "1") {
     return process.env.OFFERWALLGG_TEST_POSTBACK_ENABLED === "true" ? ok() : fail(503);
   }
-  if (!isOfferwallggPostbackEnabled() || !isOfferwallggRewardProcessingEnabled()) return fail(503);
-
   // A pilot must never use the normal app database or its service key.
   // This opt-in path only exists on the dedicated Freearn preview hostname.
   const qa = process.env.OFFERWALLGG_ISOLATED_PILOT === "true";
+  const pilotHost = new URL(req.url).hostname === "deploy-preview-25--freearn.netlify.app";
+  if (pilotHost && !qa) return fail(503);
+  if (!qa && (!isOfferwallggPostbackEnabled() || !isOfferwallggRewardProcessingEnabled())) return fail(503);
   const qaUrl = process.env.OFFERWALLGG_QA_DB_URL?.trim();
   const qaKey = process.env.OFFERWALLGG_QA_DB_SERVICE_KEY?.trim();
   if (qa) {
     if (
-      new URL(req.url).hostname !== "deploy-preview-25--freearn.netlify.app" ||
+      !pilotHost ||
       qaUrl !== "https://zcjucalejuuxgugwzcuw.supabase.co" ||
       !qaKey ||
       qaKey === process.env.SUPABASE_SERVICE_ROLE_KEY ||
