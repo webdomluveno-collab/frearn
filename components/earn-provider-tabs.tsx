@@ -89,6 +89,33 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
 
   return (
     <div className="space-y-4">
+      {moneyRainLive && selected !== "moneyrain" && (
+        <aside
+          aria-labelledby="moneyrain-shortcut-title"
+          className="flex flex-col gap-4 rounded-2xl border border-[var(--line)] bg-[var(--brand-soft)] p-4 text-[var(--ink)] sm:flex-row sm:items-center sm:justify-between sm:p-5"
+        >
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--surface)]">
+              <Icon name="clock" size={22} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold tracking-wide text-[var(--ink-soft)]">MONEYRAIN · PAID ADS</p>
+              <h2 id="moneyrain-shortcut-title" className="mt-1 text-lg font-bold">Got a few seconds?</h2>
+              <p className="mt-1 text-sm text-[var(--ink-soft)]">Watch a short ad for a small reward. See the time and reward before you start.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="button button-primary shrink-0 self-start sm:self-center"
+            onClick={() => {
+              select("moneyrain");
+              tabRefs.current[TABS.findIndex((tab) => tab.key === "moneyrain")]?.focus();
+            }}
+          >
+            See paid ads <Icon name="chevron" size={17} />
+          </button>
+        </aside>
+      )}
       <div className="earn-toolbar">
         <div className="category-tabs" role="tablist" aria-label="Earning opportunities" onKeyDown={onKeyDown}>
           {TABS.map((t, i) => (
@@ -169,8 +196,8 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
               <p><strong>Small rewards, checked before they enter your balance.</strong></p>
               <p className="muted">Freearn shares 50% of verified MoneyRain rewards. Pending rewards cannot be withdrawn. Fractions below a cent carry forward after approval.</p>
               {moneyRainPending && <p aria-live="polite">Pending review: {moneyRainPending.count} · {moneyRainPending.share} USDT equivalent</p>}
-              <a className="text-link inline-flex min-h-[44px] items-center gap-2" href="/api/providers/moneyrain/wall" target="_blank" rel="noopener noreferrer">
-                Open MoneyRain <Icon name="external" size={17} />
+              <a className="button button-primary" href="/api/providers/moneyrain/wall" target="_blank" rel="noopener noreferrer">
+                Browse ads on MoneyRain <Icon name="external" size={17} />
               </a>
             </div>
           </section>
