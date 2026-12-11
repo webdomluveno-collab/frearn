@@ -155,7 +155,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
           </section>
         ) : selected === "offerwallgg" ? (
           <section aria-label={offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"} className="space-y-4">
-            <div className="section-title"><div><h2>{offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"}</h2><p>{offerwallggLive ? "Complete offers, surveys and games to earn rewards." : "Admin preview only. No rewards are credited."}</p></div></div>
+            <div className="section-title"><div><h2>{offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"}</h2><p>{offerwallggLive ? "Earn from surveys, offers, games, and short ads. Ad rewards below 1¢ add up until a whole cent moves to your balance." : "Admin preview only. No rewards are credited."}</p></div></div>
             <OfferwallggPreview />
           </section>
         ) : selected === "moneyrain" && moneyRainLive ? (
