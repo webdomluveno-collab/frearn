@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 import { rateLimit } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/auth/server";
 import { verifyOfferwallggCallback } from "@/lib/providers/offerwallgg/server";
@@ -41,6 +42,21 @@ async function handle(params: URLSearchParams, req: Request): Promise<Response> 
   }
   if (!isOfferwallggPostbackEnabled() || !isOfferwallggRewardProcessingEnabled()) return fail(503);
 
+  // A pilot must never use the normal app database or its service key.
+  // This opt-in path only exists on the dedicated Freearn preview hostname.
+  const qa = process.env.OFFERWALLGG_ISOLATED_PILOT === "true";
+  const qaUrl = process.env.OFFERWALLGG_QA_DB_URL?.trim();
+  const qaKey = process.env.OFFERWALLGG_QA_DB_SERVICE_KEY?.trim();
+  if (qa) {
+    if (
+      new URL(req.url).hostname !== "deploy-preview-25--freearn.netlify.app" ||
+      qaUrl !== "https://zcjucalejuuxgugwzcuw.supabase.co" ||
+      !qaKey ||
+      qaKey === process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      f.userId !== process.env.OFFERWALLGG_QA_USER_ID
+    ) return fail(403);
+  }
+
   const units4 = decimalUnits4(f.currencyAmount);
   if (units4 === null) return fail(400);
   if (!["credited", "reversed"].includes(f.status)) return fail(400);
@@ -58,7 +74,9 @@ async function handle(params: URLSearchParams, req: Request): Promise<Response> 
     // existing conversion while the provider still says credited.
     if (f.status === "reversed" && conversion.status !== "reversed") return fail(503);
 
-    const db = getSupabaseAdmin();
+    const db = qa
+      ? createClient(qaUrl!, qaKey!, { auth: { autoRefreshToken: false, persistSession: false } })
+      : getSupabaseAdmin();
     async function record(status: "credited" | "reversed", signedUnits4: bigint) {
       const { data, error } = await db.rpc("process_offerwallgg_conversion", {
         p_user_id: f.userId,
