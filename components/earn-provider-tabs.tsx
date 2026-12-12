@@ -10,7 +10,7 @@ import { OfferwallggPreview } from "./offerwallgg-preview";
 import { Badge } from "./fx/primitives";
 import { Icon } from "./fx/icon";
 
-type ProviderKey = "surveys" | "timewall" | "theoremreach" | "offerwallgg" | "moneyrain";
+type ProviderKey = "surveys" | "timewall" | "theoremreach" | "offerwallgg" | "moneyrain" | "oiii";
 
 interface EarnTab {
   key: ProviderKey;
@@ -34,6 +34,8 @@ const OFFERWALLGG_LIVE_TAB: EarnTab = { key: "offerwallgg", label: "Offerwall.GG
 
 const MONEYRAIN_TAB: EarnTab = { key: "moneyrain", label: "Paid ads", hash: "#paid-ads" };
 
+const OIII_TAB: EarnTab = { key: "oiii", label: "Oiii Surveys", hash: "#oiii" };
+
 function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
   // The old empty AdGem tab is retired. Preserve existing #offers bookmarks.
   if (hash === "#offers") return tabs.some((t) => t.key === "offerwallgg") ? "offerwallgg" : "timewall";
@@ -51,8 +53,8 @@ function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
  * TimeWall is live for all authenticated users: its wall URL is minted
  * server-side per session and opened in a new tab.
  */
-export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null }) {
-  const TABS = useMemo(() => [BASE_TABS[0], ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []), BASE_TABS[1], ...(theoremreachLive ? [THEOREMREACH_TAB] : []), ...(moneyRainLive ? [MONEYRAIN_TAB] : [])], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive]);
+export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean }) {
+  const TABS = useMemo(() => [BASE_TABS[0], ...(oiiiLive ? [OIII_TAB] : []), ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []), BASE_TABS[1], ...(theoremreachLive ? [THEOREMREACH_TAB] : []), ...(moneyRainLive ? [MONEYRAIN_TAB] : [])], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive, oiiiLive]);
   const [selected, setSelected] = useState<ProviderKey>("surveys");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -106,8 +108,8 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
               onClick={() => select(t.key)}
               className={selected === t.key ? "selected" : ""}
             >
-              <span className="provider-tab-illustration" aria-hidden="true"><ActivityScene kind={t.key === "surveys" || t.key === "theoremreach" ? "surveys" : t.key === "moneyrain" ? "ads" : t.key === "timewall" ? "offers" : "games"}/></span>
-              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "moneyrain" ? "Short ads with small rewards" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Games, offers & tasks"}</small></span>
+              <span className="provider-tab-illustration" aria-hidden="true"><ActivityScene kind={t.key === "surveys" || t.key === "theoremreach" || t.key === "oiii" ? "surveys" : t.key === "moneyrain" ? "ads" : t.key === "timewall" ? "offers" : "games"}/></span>
+              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "moneyrain" ? "Short ads with small rewards" : t.key === "oiii" ? "Surveys via Oiii" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Games, offers & tasks"}</small></span>
               <Icon name="chevron" size={17} />
             </button>
           ))}
@@ -157,6 +159,19 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
           <section aria-label={offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"} className="space-y-4">
             <div className="section-title"><div><h2>{offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"}</h2><p>{offerwallggLive ? "Earn from surveys, offers, games, and short ads. Ad rewards below 1¢ add up until a whole cent moves to your balance." : "Admin preview only. No rewards are credited."}</p></div></div>
             <OfferwallggPreview />
+          </section>
+        ) : selected === "oiii" && oiiiLive ? (
+          <section aria-label="Oiii Surveys" className="space-y-4">
+            <div className="section-title"><div>
+              <h2>Oiii Surveys</h2>
+              <p>These surveys are managed by Oiii and may open its TimeWall profile. This is separate from the direct TimeWall tab.</p>
+            </div><Badge>Oiii</Badge></div>
+            <div className="surface muted-panel provider-unavailable">
+              <p className="muted">Freearn shares 50% of verified Oiii publisher payments. Rewards are reviewed before they enter the Freearn balance.</p>
+              <a className="btn btn-primary" href="/api/providers/oiii/wall" target="_blank" rel="noopener noreferrer">
+                Open Oiii Surveys <Icon name="external" size={17} />
+              </a>
+            </div>
           </section>
         ) : selected === "moneyrain" && moneyRainLive ? (
           <section aria-label="Paid ads by MoneyRain" className="space-y-4">
