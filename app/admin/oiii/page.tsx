@@ -20,7 +20,7 @@ const messages: Record<string, string> = {
   amount_mismatch: "The entered publisher amount does not match the callback. Keep this on hold.",
   resolve_reversal_first: "This account has a reversal to reconcile first.",
 };
-export default async function OiiiAdmin({ searchParams }: { searchParams?: { result?: string } }) {
+export default async function OiiiAdmin({ searchParams }: { searchParams?: Promise<{ result?: string | string[] }> }) {
   const host = (await headers()).get("host");
   const user = await getSessionUser();
   if (!user || !isAdminEmail(user.email) || !oiiiReviewReady(host)) notFound();
@@ -28,7 +28,8 @@ export default async function OiiiAdmin({ searchParams }: { searchParams?: { res
   const { data, error } = await getSupabaseAdmin().from("oiii_reviews")
     .select("trans_id,external_uid,gross_units,state,received_at")
     .in("state", ["pending", "reversal_pending"]).order("state", { ascending: false }).order("received_at").limit(75);
-  const message = searchParams?.result && Object.hasOwn(messages, searchParams.result) ? messages[searchParams.result] : null;
+  const result = (await searchParams)?.result;
+  const message = typeof result === "string" && Object.hasOwn(messages, result) ? messages[result] : null;
   return <main className="container space-y-6 p-6">
     <h1 className="text-2xl font-bold">Oiii survey reviews</h1>
     <p>Compare the transaction ID, user token, status and publisher amount with Oiii’s report. Approve only once the publisher payment is reconciled. This changes a Freearn balance, not a withdrawal.</p>
