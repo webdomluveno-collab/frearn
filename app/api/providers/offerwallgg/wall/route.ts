@@ -6,8 +6,8 @@ import { isOfferwallggLiveEnabled } from "@/lib/providers/offerwallgg/financial"
 /** Signed user URL only when every financial gate is enabled. Admin preview otherwise. */
 const WALL_HEADERS = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
 
-export async function GET(request?: Request) {
-  const openingDirectly = request ? new URL(request.url).searchParams.get("open") === "1" : false;
+export async function GET(request: Request) {
+  const openingDirectly = new URL(request.url).searchParams.get("open") === "1";
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   if (isOfferwallggLiveEnabled()) {
