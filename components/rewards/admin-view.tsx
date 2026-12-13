@@ -5,6 +5,7 @@ import { DEFAULT_RULES, dollars, type Rules } from "@/lib/rewards/model";
 import { parseKeyCsv } from "@/lib/rewards/validation";
 import styles from "./rewards.module.css";
 import { LaunchAdmin } from "./launch-admin";
+import { QuickKeyStock } from "./quick-key-stock";
 type KeyRow = {
   id: string;
   title: string;
@@ -185,6 +186,9 @@ export function RewardsAdmin({
         </p>
       )}
       <Link href="/admin/control-center">← Control Center</Link>
+      <QuickKeyStock preview={preview} />
+      <details className="mx-auto mt-6 max-w-6xl">
+        <summary className="cursor-pointer rounded-xl p-3 font-medium">Advanced rewards settings</summary>
       <header className={styles.sectionTitle}>
         <h1 style={{ fontSize: 60, overflowWrap: "anywhere" }}>
           Rewards Management
@@ -928,6 +932,7 @@ export function RewardsAdmin({
             </code>
           </p>
         ))}
+      </details>
       </details>
     </main>
   );
