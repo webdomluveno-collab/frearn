@@ -1,3 +1,4 @@
+import { oiiiReviewReady } from "@/lib/providers/oiii/server";
 import { ThemeControl } from "@/components/theme-controls";
 import { headers } from "next/headers";
 import { moneyRainReviewReady } from "@/lib/providers/moneyrain/server";
@@ -48,6 +49,7 @@ export default async function AdminPage() {
       <div className="operations-heading"><div><span className="eyebrow">FREEARN / OPERATIONS</span><h1>Admin workspace</h1><p className="muted">A clear view of activity. A considered approach to every request.</p></div><ThemeControl /></div>
       <Link href="/admin/control-center" className="inline-flex min-h-[44px] items-center rounded-full bg-[#d9f1e9] px-6 py-3 font-semibold text-[#08675f]">Open Control Center →</Link>
       <Link href="/admin/users-and-earnings" className="inline-flex min-h-[44px] items-center rounded-full border px-6 py-3 font-semibold">Users &amp; earnings →</Link>
+      {oiiiReviewReady((await headers()).get("host")) && <Link href="/admin/oiii" className="inline-flex min-h-[44px] items-center rounded-full border px-6 py-3 font-semibold">Oiii survey reviews →</Link>}
       {moneyRainReviewReady((await headers()).get("host")) && process.env.MONEYRAIN_REVIEW_QUEUE_ENABLED === "true" && <Link href="/admin/moneyrain" className="inline-flex min-h-[44px] items-center rounded-full border px-6 py-3 font-semibold">MoneyRain reviews →</Link>}
       <p className="text-sm text-muted-foreground">
         {stats ? "Latest 500 CPX audit events, not lifetime financial totals. Use Control Center for credit-backed financial reporting." : "Database is not configured — showing placeholders, not metrics."}
