@@ -10,13 +10,15 @@ import { OfferwallggPreview } from "./offerwallgg-preview";
 import { Badge } from "./fx/primitives";
 import { Icon } from "./fx/icon";
 
-type ProviderKey = "surveys" | "timewall" | "theoremreach" | "offerwallgg" | "moneyrain" | "oiii";
+type ProviderKey = "all" | "surveys" | "timewall" | "theoremreach" | "offerwallgg" | "moneyrain" | "oiii";
 
 interface EarnTab {
   key: ProviderKey;
   label: string;
   hash: string;
 }
+
+const ALL_TAB: EarnTab = { key: "all", label: "All opportunities", hash: "#all" };
 
 const BASE_TABS: EarnTab[] = [
   { key: "surveys", label: "Surveys", hash: "#surveys" },
@@ -36,17 +38,25 @@ const MONEYRAIN_TAB: EarnTab = { key: "moneyrain", label: "Paid ads", hash: "#pa
 
 const OIII_TAB: EarnTab = { key: "oiii", label: "Oiii Surveys", hash: "#oiii" };
 
+type DirectoryGroup = { label: string; providers: Array<Exclude<ProviderKey, "all">> };
+
+const DIRECTORY_GROUPS: DirectoryGroup[] = [
+  { label: "Surveys", providers: ["surveys", "theoremreach", "oiii"] },
+  { label: "Offers, games & tasks", providers: ["offerwallgg", "timewall"] },
+  { label: "Paid ads", providers: ["moneyrain"] },
+];
+
 function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
   // The old empty AdGem tab is retired. Preserve existing #offers bookmarks.
   if (hash === "#offers") return tabs.some((t) => t.key === "offerwallgg") ? "offerwallgg" : "timewall";
-  return tabs.find((t) => t.hash === hash)?.key ?? "surveys";
+  return tabs.find((t) => t.hash === hash)?.key ?? "all";
 }
 
 /**
  * Earn provider selector. Accessible tablist (arrow-key navigation, roving
  * tabindex); only the selected provider's panel is mounted (CPX and the
  * admin-only Offerwall.GG preview use iframes; TimeWall opens in a new tab).
- * Defaults to Surveys (existing UX).
+ * Defaults to the first-party directory. A provider opens only after selection.
  * The selection syncs to the URL hash so provider cards elsewhere can
  * deep-link to a tab without full-page navigation.
  *
@@ -54,11 +64,11 @@ function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
  * server-side per session and opened in a new tab.
  */
 export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean }) {
-  const TABS = useMemo(() => [BASE_TABS[0], ...(oiiiLive ? [OIII_TAB] : []), ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []), BASE_TABS[1], ...(theoremreachLive ? [THEOREMREACH_TAB] : []), ...(moneyRainLive ? [MONEYRAIN_TAB] : [])], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive, oiiiLive]);
-  const [selected, setSelected] = useState<ProviderKey>("surveys");
+  const TABS = useMemo(() => [ALL_TAB, BASE_TABS[0], ...(oiiiLive ? [OIII_TAB] : []), ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []), BASE_TABS[1], ...(theoremreachLive ? [THEOREMREACH_TAB] : []), ...(moneyRainLive ? [MONEYRAIN_TAB] : [])], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive, oiiiLive]);
+  const [selected, setSelected] = useState<ProviderKey>("all");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  // An unknown hash falls back to Surveys.
+  // Preserve known deep links; no/unknown hash shows the directory.
   useEffect(() => {
     setSelected(tabForHash(TABS, window.location.hash));
     const onHash = () => setSelected(tabForHash(TABS, window.location.hash));
@@ -67,9 +77,9 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
   }, [TABS]);
 
   function select(key: ProviderKey) {
-    const valid = TABS.some((t) => t.key === key) ? key : "surveys";
+    const valid = TABS.some((t) => t.key === key) ? key : "all";
     setSelected(valid);
-    const hash = TABS.find((t) => t.key === key)?.hash ?? "#surveys";
+    const hash = TABS.find((t) => t.key === valid)?.hash ?? "#all";
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", hash);
     }
@@ -87,6 +97,20 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
       select(TABS[next].key);
       tabRefs.current[next]?.focus();
     }
+  }
+
+  const directory: Record<Exclude<ProviderKey, "all">, { title: string; summary: string; tag: string }> = {
+    surveys: { title: "CPX Research", summary: "Find surveys matched to your profile.", tag: cpxLive ? "Surveys" : "Availability varies" },
+    theoremreach: { title: "TheoremReach", summary: "See surveys available for your profile.", tag: "Surveys" },
+    oiii: { title: "Oiii Surveys", summary: "Browse the Oiii survey wall.", tag: "Surveys" },
+    offerwallgg: { title: offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview", summary: offerwallggLive ? "Browse offers, surveys, games and short ads." : "Admin preview. No rewards.", tag: offerwallggLive ? "Mixed activities" : "Admin only" },
+    timewall: { title: "TimeWall", summary: "Browse games, tasks and other opportunities.", tag: "Mixed activities" },
+    moneyrain: { title: "MoneyRain", summary: "Watch short ads or claim a small hourly reward.", tag: "Paid ads" },
+  };
+
+  function openProvider(key: Exclude<ProviderKey, "all">) {
+    select(key);
+    requestAnimationFrame(() => document.getElementById(`earn-panel-${key}`)?.focus());
   }
 
   return (
@@ -109,7 +133,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
               className={selected === t.key ? "selected" : ""}
             >
               <span className="provider-tab-illustration" aria-hidden="true"><ActivityScene kind={t.key === "surveys" || t.key === "theoremreach" || t.key === "oiii" ? "surveys" : t.key === "moneyrain" ? "ads" : t.key === "timewall" ? "offers" : "games"}/></span>
-              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "moneyrain" ? "Short ads with small rewards" : t.key === "oiii" ? "Surveys via Oiii" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Games, offers & tasks"}</small></span>
+              <span className="provider-tab-copy"><strong>{t.label}</strong><small>{t.key === "all" ? "Surveys, offers & ads" : t.key === "surveys" ? "Share your perspective" : t.key === "theoremreach" ? "Take surveys and earn" : t.key === "moneyrain" ? "Short ads with small rewards" : t.key === "oiii" ? "Surveys via Oiii" : t.key === "offerwallgg" ? (offerwallggLive ? "Offers, surveys & games" : "Admin-only, no rewards") : "Games, offers & tasks"}</small></span>
               <Icon name="chevron" size={17} />
             </button>
           ))}
@@ -120,8 +144,40 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
         role="tabpanel"
         id={`earn-panel-${selected}`}
         aria-labelledby={`earn-tab-${selected}`}
+        tabIndex={-1}
       >
-        {selected === "surveys" ? (
+        {selected === "all" ? (
+          <section aria-label="All earning opportunities" className="space-y-7">
+            <div className="section-title"><div>
+              <h2>All opportunities</h2>
+              <p>Pick a provider below to see what’s available to you.</p>
+            </div></div>
+            {DIRECTORY_GROUPS.map((group) => {
+              const available = group.providers.filter((key) => TABS.some((tab) => tab.key === key));
+              if (available.length === 0) return null;
+              return (
+                <section key={group.label} aria-label={group.label} className="space-y-3">
+                  <h3 className="text-base font-semibold">{group.label}</h3>
+                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {available.map((key) => {
+                      const option = directory[key];
+                      return <li key={key} className="h-full">
+                        <button type="button" className="surface flex h-full w-full items-start justify-between gap-3 rounded-2xl p-4 text-left hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => openProvider(key)}>
+                          <span className="space-y-2"><Badge>{option.tag}</Badge><strong className="block">{option.title}</strong><span className="muted block text-sm">{option.summary}</span></span>
+                          <span aria-hidden="true"><Icon name="chevron" size={17} /></span>
+                        </button>
+                      </li>;
+                    })}
+                  </ul>
+                </section>
+              );
+            })}
+            <div className="feed-note">
+              <Icon name="help" size={17} />
+              <p>Availability varies by country and device. Check each provider’s reward and requirements before you start.</p>
+            </div>
+          </section>
+        ) : selected === "surveys" ? (
           <section aria-label="Surveys" className="space-y-4">
             <div className="section-title">
               <div>
@@ -202,7 +258,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
         ) : null}
       </div>
 
-      <section className="partner-section">
+      {selected !== "all" && <section className="partner-section">
         <div className="section-title">
           <div>
             <h2>Where your rewards come from</h2>
@@ -259,7 +315,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
             review the details first.
           </p>
         </div>
-      </section>
+      </section>}
     </div>
   );
 }

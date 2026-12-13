@@ -51,26 +51,29 @@ export function OfferwallggPreview() {
     );
   }
 
+  if (!state.previewOnly) {
+    return (
+      <div className="surface muted-panel provider-ready space-y-3">
+        <p><strong>Find your next offer on Offerwall.GG</strong></p>
+        <p className="muted">Offers, surveys, games and short ads open in a new tab. Your Freearn account stays linked, and rewards appear after the provider confirms completion.</p>
+        <ButtonLink href="/api/providers/offerwallgg/wall?open=1" target="_blank" rel="noopener noreferrer">
+          Open Offerwall.GG in a new tab
+        </ButtonLink>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="surface muted-panel provider-ready">
-        {state.previewOnly ? (
-          <>
-            <p><strong>Offerwall.GG preview only — rewards disabled.</strong></p>
-            <p className="muted">Explore the offers below. Rewarded clicks are disabled in preview mode.</p>
-          </>
-        ) : (
-          <>
-            <p><strong>Offerwall.GG is ready.</strong></p>
-            <p className="muted">Check each offer&apos;s requirements before you start. Rewards are credited after the provider confirms completion.</p>
-          </>
-        )}
+        <p><strong>Offerwall.GG preview only — rewards disabled.</strong></p>
+        <p className="muted">Explore the offers below. Rewarded clicks are disabled in preview mode.</p>
       </div>
 
       <div className="wall-frame">
         <iframe
           src={state.url}
-          title={state.previewOnly ? "Offerwall.GG — admin preview only, rewards disabled" : "Offerwall.GG — offers and surveys"}
+          title="Offerwall.GG — admin preview only, rewards disabled"
           loading="lazy"
           allow="clipboard-write"
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
