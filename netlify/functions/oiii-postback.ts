@@ -13,8 +13,16 @@ export default async function handle(request: Request, context: { ip: string }) 
   const settings = oiiiConfig(url.hostname, process.env);
   if (!settings) return respond(404);
   // Trust only Netlify's runtime context. Oiii's signature omits payout/status.
-  if (context.ip !== OIII_SOURCE_IP) return respond(403);
+  if (context.ip !== OIII_SOURCE_IP) {
+    // Do not log addresses, signatures, URLs or request fields.
+    console.warn("OIII_POSTBACK_SOURCE_REJECTED", {
+      sourcePresent: Boolean(context.ip),
+      isMappedProviderAddress: context.ip?.toLowerCase() === `::ffff:${OIII_SOURCE_IP}`,
+    });
+    return respond(403);
+  }
   const result = await inspectOiii(request, settings.secret);
+  if (result.code === 403) console.warn("OIII_POSTBACK_SIGNATURE_REJECTED");
   if (result.code !== 200 || !result.event) return respond(result.code);
   // Standalone QA and previews can acknowledge official dashboard tests,
   // but must never persist traffic for real offers.
