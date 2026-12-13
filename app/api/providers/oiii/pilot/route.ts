@@ -16,7 +16,7 @@ const unavailable = () => new Response("Not found", { status: 404, headers });
 async function pilot(req: Request) {
   const url = new URL(req.url);
   const invited = process.env.OIII_PILOT_USER_ID ?? "";
-  if (url.origin !== origin || !oiiiUuid.test(invited)) return null;
+  if (url.origin !== origin || !oiiiUuid.test(invited) || process.env.OIII_REVIEW_ENABLED !== "true") return null;
   const settings = oiiiConfig(url.hostname, process.env);
   if (!settings || settings.scope !== "live") return null;
   const user = await getSessionUser();
