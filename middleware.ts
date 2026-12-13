@@ -49,6 +49,8 @@ export async function middleware(req: NextRequest) {
   return NextResponse.next();
 }
 
+// The dedicated Netlify Oiii receiver authenticates the provider on this exact path.
+// Keep the browser session middleware out of its server-to-server request chain.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!api/providers/oiii/postback/?$|_next/static|_next/image|favicon.ico|icon.svg|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
