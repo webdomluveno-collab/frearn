@@ -49,7 +49,15 @@ export default async function handle(request) {
   const [sub, tx, amount, status, signature] = expectedFields.map((field) => fields.get(field));
   // Explain only structural mismatches. Do not expose values, secret or payload.
   if (sub !== qaSub) return reply(403, "QA rejected: synthetic identifier");
-  if (!/^0\.50{0,7}$/.test(amount)) return reply(403, "QA rejected: fixture amount");
+  // The tester input is USD; SplitGrid documents reward as virtual currency.
+  // Limit acceptance to the $0.50 fixture in gross or configured member-share
+  // units (100 points per USD, 70% member share). This is not a live conversion.
+  const unitKind = /^0\.50{0,7}$/.test(amount) ? "gross-usd"
+    : /^0\.350{0,6}$/.test(amount) ? "member-usd"
+    : /^50(?:\.0{1,8})?$/.test(amount) ? "gross-points"
+    : /^35(?:\.0{1,8})?$/.test(amount) ? "member-points"
+    : null;
+  if (!unitKind) return reply(403, "QA rejected: fixture amount");
   if (status !== "1") return reply(403, "QA rejected: fixture status");
   if (!/^[A-Za-z0-9_-]{1,96}$/.test(tx)) return reply(403, "QA rejected: transaction format");
   const isLegacy = /^[a-fA-F0-9]{32}$/.test(signature);
@@ -67,6 +75,7 @@ export default async function handle(request) {
     digest = createHash("sha256").update(values.join(secret)).digest();
   }
   if (!timingSafeEqual(digest, Buffer.from(signature, "hex"))) return reply(403, "QA rejected: signature did not match");
+  console.info("SplitGrid QA accepted", { method: request.method, unitKind, signer: isLegacy ? "md5-test" : "sha256" });
   // Retried test events are side-effect-free, even across CDN instances.
   return reply(200, "OK");
 }
