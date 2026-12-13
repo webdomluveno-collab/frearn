@@ -53,11 +53,39 @@ export function LaunchBanner({
   const available =
     phase === campaign.phase &&
     (!("available" in campaign) || campaign.available);
+  // A calendar phase is not confirmation that enrollment is open.
+  if (!available || phase === "upcoming") {
+    const titleId = compact ? "launch-compact-title" : "launch-title";
+    return (
+      <section
+        className={`${styles.banner} ${compact ? styles.compact : ""}`}
+        aria-labelledby={titleId}
+        data-rewards-phase={phase}
+      >
+        <div className={styles.copy}>
+          <span className={styles.eyebrow}>FREEARN WEEKLY REWARDS</span>
+          <span className={styles.status}>Participation is currently closed</span>
+          <Heading id={titleId}>Weekly Rewards</Heading>
+          <p>
+            We’ll announce when the next challenge opens. Your regular earnings
+            and any games you’ve already earned are unaffected.
+          </p>
+          <div className={styles.actions}>
+            <Link href="/dashboard/rewards" className={styles.cta}>
+              View Rewards <span aria-hidden>↗</span>
+            </Link>
+            <TelegramLink className={styles.telegram} />
+          </div>
+        </div>
+        <div className={styles.art}><Gift /></div>
+      </section>
+    );
+  }
   const remaining = weekly
     ? 0
     : Math.max(
         0,
-        Date.parse(phase === "upcoming" ? campaign.start : campaign.end) - now,
+        Date.parse(campaign.end) - now,
       );
   const seconds = Math.floor(remaining / 1000);
   const parts = [
@@ -66,14 +94,7 @@ export function LaunchBanner({
     [Math.floor(seconds / 60) % 60, "minutes"],
     [seconds % 60, "seconds"],
   ];
-  const status =
-    phase === "upcoming"
-      ? "Starts Friday · Dec 11–13"
-      : available
-        ? weekly
-          ? "Weekly Rewards · This week"
-          : "Grand Opening Weekend · Live"
-        : "Participation is currently unavailable";
+  const status = weekly ? "Weekly Rewards · This week" : "Grand Opening Weekend · Live";
   return (
     <section
       className={`${styles.banner} ${compact ? styles.compact : ""}`}
@@ -92,11 +113,9 @@ export function LaunchBanner({
           <br /> Unlock a Steam game.
         </Heading>
         <p>
-          {phase === "upcoming"
-            ? "Freearn Weekly Rewards begins this Friday. During Grand Opening Weekend, earn $5 in eligible rewards and unlock a mystery Steam game."
-            : weekly
-              ? "Unlock a mystery Steam game for every $10 in eligible weekly earnings."
-              : "During Grand Opening Weekend, earn $5 in eligible rewards and unlock 1 mystery Steam game."}
+          {weekly
+            ? "Unlock a mystery Steam game for every $10 in eligible weekly earnings."
+            : "During Grand Opening Weekend, earn $5 in eligible rewards and unlock 1 mystery Steam game."}
         </p>
         <div className={styles.badges}>
           <span>
@@ -109,19 +128,8 @@ export function LaunchBanner({
         </p>
         {!weekly && (
           <>
-            <div className={styles.clockLabel}>
-              {phase === "upcoming"
-                ? "Starts Friday in"
-                : "The weekend ends in"}
-            </div>
-            <div
-              className={styles.clock}
-              aria-label={
-                phase === "upcoming"
-                  ? "Time until launch"
-                  : "Time until the regular challenge"
-              }
-            >
+            <div className={styles.clockLabel}>The weekend ends in</div>
+            <div className={styles.clock} aria-label="Time until the weekend ends">
               {parts.map(([n, label]) => (
                 <span key={label}>
                   <b>{String(n).padStart(2, "0")}</b>
@@ -138,11 +146,8 @@ export function LaunchBanner({
           <TelegramLink className={styles.telegram} />
         </div>
         <p className={styles.fine}>
-          {phase === "upcoming"
-            ? "Coming soon. Participation is not open yet."
-            : available
-              ? "Join the current challenge to participate. Eligible rewards are verified before your game is ready."
-              : "New participation is not open right now. Check back for updates. Your existing rewards stay yours."}
+          Join the current challenge to participate. Eligible rewards are verified
+          before your game is ready.
         </p>
       </div>
       <div className={styles.art}>
@@ -152,30 +157,16 @@ export function LaunchBanner({
         </span>
         <Gift />
         <span className={styles.ticket}>
-          {weekly ? "YOUR EARNINGS UNLOCK MORE ✦" : "FRIDAY $5 → MONDAY $10 ✦"}
+          {weekly ? "YOUR EARNINGS UNLOCK MORE ✦" : "GRAND OPENING WEEKEND ✦"}
         </span>
       </div>
       {!compact && (
         <div className={styles.next}>
-          <b>
-            {weekly
-              ? "Your earnings unlock more."
-              : "Every week has something ahead."}
-          </b>
-          <p>
-            {weekly
-              ? "Weekly challenges run Monday to Monday, 00:00 Europe/Prague. A mystery Steam game is an extra reward. Your normal earnings remain unchanged."
-              : "Starting Monday, unlock a mystery Steam game for every $10 in eligible weekly earnings."}
-          </p>
-          {!weekly && (
-            <p>
-              December 14, 00:00 Europe/Prague. Your earned rewards stay yours.
-            </p>
-          )}
+          <b>{weekly ? "Your earnings unlock more." : "This weekend’s challenge"}</b>
+          <p>Games are extra rewards. Your normal earnings remain unchanged.</p>
           <details>
-            <summary>Eligibility & campaign terms</summary>
-            {!weekly && <p>{campaign.terms}</p>}
-            <p>{campaign.regularTerms}</p>
+            <summary>Eligibility &amp; campaign terms</summary>
+            <p>{weekly ? campaign.regularTerms : campaign.terms}</p>
           </details>
         </div>
       )}
