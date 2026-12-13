@@ -47,13 +47,26 @@ export default async function handle(request) {
   }
   if (expectedFields.some((field) => fields.getAll(field).length !== 1)) return reply(400, "Invalid QA fields");
   const [sub, tx, amount, status, signature] = expectedFields.map((field) => fields.get(field));
-  if (sub !== qaSub || !/^[A-Za-z0-9_-]{1,96}$/.test(tx) ||
-      !/^0\.50{0,7}$/.test(amount) || status !== "1" ||
-      !/^[a-fA-F0-9]{32}$/.test(signature)) return reply(403, "Rejected");
-  // The documented dashboard tester uses legacy MD5, only supported on this
-  // isolated route with a fixed identity and amount. No production authorization.
-  const digest = createHash("md5").update(sub + tx + amount + secret).digest();
-  if (!timingSafeEqual(digest, Buffer.from(signature, "hex"))) return reply(403, "Rejected");
+  // Explain only structural mismatches. Do not expose values, secret or payload.
+  if (sub !== qaSub) return reply(403, "QA rejected: synthetic identifier");
+  if (!/^0\.50{0,7}$/.test(amount)) return reply(403, "QA rejected: fixture amount");
+  if (status !== "1") return reply(403, "QA rejected: fixture status");
+  if (!/^[A-Za-z0-9_-]{1,96}$/.test(tx)) return reply(403, "QA rejected: transaction format");
+  const isLegacy = /^[a-fA-F0-9]{32}$/.test(signature);
+  const isCurrent = /^[a-fA-F0-9]{64}$/.test(signature);
+  if (!isLegacy && !isCurrent) return reply(403, "QA rejected: signature format");
+  let digest;
+  if (isLegacy) {
+    // The documented dashboard tester uses legacy MD5 on this no-write path only.
+    digest = createHash("md5").update(sub + tx + amount + secret).digest();
+  } else {
+    // SplitGrid's documented newer digest includes all fields except signature.
+    const allKeys = [...fields.keys()];
+    if (new Set(allKeys).size !== allKeys.length) return reply(400, "Invalid QA fields");
+    const values = allKeys.filter((name) => name !== "signature").sort().map((name) => fields.get(name));
+    digest = createHash("sha256").update(values.join(secret)).digest();
+  }
+  if (!timingSafeEqual(digest, Buffer.from(signature, "hex"))) return reply(403, "QA rejected: signature did not match");
   // Retried test events are side-effect-free, even across CDN instances.
   return reply(200, "OK");
 }
