@@ -1,0 +1,60 @@
+import { getSessionUser, getSupabaseAdmin } from "@/lib/auth/server";
+import { oiiiConfig, oiiiUuid, oiiiWallUrl } from "@/lib/providers/oiii/transport";
+
+export const dynamic = "force-dynamic";
+const origin = "https://freearn.online";
+const headers = {
+  "cache-control": "private, no-store",
+  "referrer-policy": "no-referrer",
+  "x-content-type-options": "nosniff",
+  "content-security-policy": "default-src 'none'; form-action 'self'; frame-ancestors 'none'; frame-src https://oiii.si; base-uri 'none'",
+  "x-robots-tag": "noindex, nofollow",
+};
+
+const unavailable = () => new Response("Not found", { status: 404, headers });
+
+async function pilot(req: Request) {
+  const url = new URL(req.url);
+  const invited = process.env.OIII_PILOT_USER_ID ?? "";
+  if (url.origin !== origin || !oiiiUuid.test(invited) || process.env.OIII_REVIEW_ENABLED !== "true" ||
+      process.env.OIII_PILOT_READY !== "true") return null;
+  const settings = oiiiConfig(url.hostname, process.env);
+  if (!settings || settings.scope !== "live") return null;
+  const user = await getSessionUser();
+  return user?.id === invited ? { user, settings } : null;
+}
+
+export async function GET(req: Request) {
+  if (!(await pilot(req))) return unavailable();
+  return new Response(`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freearn | Oiii pilot</title>
+<main><h1>Private Oiii survey pilot</h1>
+<p>Taking part is optional. Open Oiii to choose one survey you genuinely qualify for. Do not select offers that ask you to pay.</p>
+<p>Any completed reward is checked manually and won't show in your balance right away.</p>
+<form method="post"><button type="submit">Continue to Oiii</button></form>
+</main></html>`, { headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
+}
+
+export async function POST(req: Request) {
+  if (req.headers.get("origin") !== origin) return unavailable();
+  const allowed = await pilot(req);
+  if (!allowed) return unavailable();
+  try {
+    const { data, error } = await getSupabaseAdmin().rpc("ensure_oiii_identity", { p_user_id: allowed.user.id });
+    if (error || typeof data !== "string" || !oiiiUuid.test(data)) throw new Error("Identity unavailable");
+    // The provider origin and path segments are validated; escape for HTML attributes.
+    const wall = oiiiWallUrl(allowed.settings.apiKey, data).replace(/[&"<>]/g, (c) =>
+      ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" })[c] ?? "");
+    return new Response(`<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Freearn | Oiii pilot</title>
+<main><h1>Oiii surveys</h1>
+<p>If a survey does not open here, <a href="${wall}" target="_blank" rel="noopener noreferrer">open Oiii in a new tab</a>.</p>
+<iframe title="Oiii survey list" src="${wall}" width="100%" height="800" referrerpolicy="no-referrer"
+  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
+</main></html>`, { headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
+  } catch {
+    return new Response("Oiii is temporarily unavailable.", { status: 503, headers });
+  }
+}

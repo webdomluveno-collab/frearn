@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { getSessionUser, getSupabaseAdmin, isAdminEmail } from "@/lib/auth/server";
-import { oiiiReleaseEnabled, oiiiReviewReady } from "@/lib/providers/oiii/server";
+import { oiiiPilotReleaseTarget, oiiiReleaseEnabled, oiiiReviewReady } from "@/lib/providers/oiii/server";
 import { oiiiTransactionId, oiiiUnits } from "@/lib/providers/oiii/transport";
 
 export async function resolveOiii(form: FormData) {
@@ -18,9 +18,22 @@ export async function resolveOiii(form: FormData) {
     redirect("/admin/oiii?result=invalid");
   const amount = form.get("amount");
   const units = typeof amount === "string" ? oiiiUnits(amount.trim()) : null;
-  if (decision !== "reject" && (!oiiiReleaseEnabled(host) || !units || form.get("verified") !== "yes"))
-    redirect("/admin/oiii?result=not_reconciled");
-  const { data, error } = await getSupabaseAdmin().rpc("resolve_oiii_review", {
+  const db = getSupabaseAdmin();
+  if (decision !== "reject") {
+    if (!units || form.get("verified") !== "yes") redirect("/admin/oiii?result=not_reconciled");
+    if (!oiiiReleaseEnabled(host)) {
+      const pilot = oiiiPilotReleaseTarget(host);
+      if (!pilot || pilot.tx !== tx) redirect("/admin/oiii?result=not_reconciled");
+      const [identity, review] = await Promise.all([
+        db.from("oiii_identities").select("external_uid").eq("user_id", pilot.userId).maybeSingle(),
+        db.from("oiii_reviews").select("external_uid").eq("trans_id", tx).maybeSingle(),
+      ]);
+      if (identity.error || review.error || !identity.data?.external_uid ||
+          review.data?.external_uid !== identity.data.external_uid)
+        redirect("/admin/oiii?result=not_reconciled");
+    }
+  }
+  const { data, error } = await db.rpc("resolve_oiii_review", {
     p_trans_id: tx, p_decision: decision, p_reviewer: user.id, p_confirmed_units: units,
   });
   const result = !error && typeof data === "string" && /^[a-z_]{1,32}$/.test(data) ? data : "unavailable";
