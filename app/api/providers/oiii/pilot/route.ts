@@ -13,15 +13,26 @@ const headers = {
 
 const unavailable = () => new Response("Not found", { status: 404, headers });
 
+// Keep the response identical for all denied callers; log only an internal reason code.
+const denied = (reason: "host" | "invitation" | "review-disabled" | "pilot-disabled" |
+  "provider-config" | "no-session" | "wrong-account") => {
+  console.info("OIII_PILOT_DENIED", reason);
+  return null;
+};
+
 async function pilot(req: Request) {
   const url = new URL(req.url);
   const invited = process.env.OIII_PILOT_USER_ID ?? "";
-  if (url.origin !== origin || !oiiiUuid.test(invited) || process.env.OIII_REVIEW_ENABLED !== "true" ||
-      process.env.OIII_PILOT_READY !== "true") return null;
+  if (url.origin !== origin) return denied("host");
+  if (!oiiiUuid.test(invited)) return denied("invitation");
+  if (process.env.OIII_REVIEW_ENABLED !== "true") return denied("review-disabled");
+  if (process.env.OIII_PILOT_READY !== "true") return denied("pilot-disabled");
   const settings = oiiiConfig(url.hostname, process.env);
-  if (!settings || settings.scope !== "live") return null;
+  if (!settings || settings.scope !== "live") return denied("provider-config");
   const user = await getSessionUser();
-  return user?.id === invited ? { user, settings } : null;
+  if (!user) return denied("no-session");
+  if (user.id !== invited) return denied("wrong-account");
+  return { user, settings };
 }
 
 export async function GET(req: Request) {
