@@ -1,4 +1,4 @@
-import { oiiiWallConfig } from "@/lib/providers/oiii/server";
+import { oiiiReviewReady, oiiiWallConfig } from "@/lib/providers/oiii/server";
 import { headers } from "next/headers";
 import { getMoneyRainPending, moneyRainWallConfig } from "@/lib/providers/moneyrain/server";
 import { EarnProviderTabs } from "@/components/earn-provider-tabs";
@@ -29,6 +29,9 @@ export default async function EarnPage() {
   const moneyRainPending = user && moneyRainLive ? await getMoneyRainPending(user.id).catch(() => null) : null;
   const oiii = user && process.env.OIII_WALL_ENABLED === "true" ? oiiiWallConfig((await headers()).get("host")) : null;
   const oiiiLive = Boolean(user && oiii && (oiii.scope === "live" || isAdminEmail(user.email)));
+  const oiiiPilot = Boolean(user && process.env.OIII_PILOT_READY === "true" &&
+    user.id === process.env.OIII_PILOT_USER_ID && (await headers()).get("host") === "freearn.online" &&
+    oiiiReviewReady("freearn.online"));
   const showDemo = isMockAllowed();
 
   return (
@@ -44,6 +47,13 @@ export default async function EarnPage() {
         <div><span>02</span><p>Know the details.<small>Check rewards and requirements.</small></p></div>
         <div><span>03</span><p>Make it count.<small>Rewards wait for provider confirmation.</small></p></div>
       </div>
+      {oiiiPilot && (
+        <aside className="space-y-2 rounded-xl border p-4" aria-label="Private Oiii pilot">
+          <h2 className="font-semibold">Private Oiii test</h2>
+          <p>Optional: try one survey you genuinely qualify for. Any reward is checked manually.</p>
+          <a className="inline-block font-semibold underline" href="/api/providers/oiii/pilot">Open Oiii test</a>
+        </aside>
+      )}
       <EarnProviderTabs cpxLive={cpxLive} theoremreachLive={theoremreachLive} offerwallggPreview={offerwallggPreview} offerwallggLive={offerwallggLive} moneyRainLive={moneyRainLive} moneyRainPending={moneyRainPending} oiiiLive={oiiiLive} />
 
       {showDemo && <DemoBrowser />}
