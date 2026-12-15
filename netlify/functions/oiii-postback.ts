@@ -1,4 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
 import { inspectOiii, OIII_CALLBACK_PATH, OIII_SOURCE_IP, oiiiConfig } from "../../lib/providers/oiii/transport";
 
 export const config = { path: "/api/providers/oiii/postback", method: "POST" };
@@ -28,12 +27,39 @@ export default async function handle(request: Request, context: { ip: string }) 
   // but must never persist traffic for real offers.
   if (settings.scope !== "live") return respond(400);
   try {
-    const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
-      auth: { autoRefreshToken: false, persistSession: false },
+    // This serverless function only needs PostgREST; don't initialize a Realtime
+    // client or require a WebSocket implementation on its Node runtime.
+    const endpoint = new URL("/rest/v1/rpc/record_oiii_review", process.env.NEXT_PUBLIC_SUPABASE_URL!);
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        apikey: key,
+        ...(key.startsWith("sb_secret_") ? {} : { Authorization: `Bearer ${key}` }),
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify(result.event),
+      redirect: "error",
+      signal: AbortSignal.timeout(8000),
     });
-    const { data, error } = await db.rpc("record_oiii_review", result.event);
-    if (error || typeof data !== "string") return respond(503);
+    if (!response.ok) {
+      // Only status and validated error code, never the body or request.
+      const error: unknown = await response.json().catch(() => null);
+      const code = error && typeof error === "object" && "code" in error ? error.code : null;
+      console.warn("OIII_REVIEW_STORE_REJECTED", response.status,
+        typeof code === "string" && /^(?:PGRST[0-9]{3}|[0-9A-Z]{5})$/.test(code) ? code : "unknown");
+      return respond(503);
+    }
+    const data: unknown = await response.json();
+    if (typeof data !== "string") {
+      console.warn("OIII_REVIEW_STORE_BAD_RESPONSE");
+      return respond(503);
+    }
     if (["pending", "duplicate", "reversed", "reversal_pending"].includes(data)) return respond(200);
     return respond(data === "conflict" ? 409 : 422);
-  } catch { return respond(503); }
+  } catch {
+    console.warn("OIII_REVIEW_STORE_UNAVAILABLE");
+    return respond(503);
+  }
 }
