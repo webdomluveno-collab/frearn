@@ -11,6 +11,12 @@ const headers = {
   "x-robots-tag": "noindex, nofollow",
 };
 
+function pilotHeaders(req: Request) {
+  return new URL(req.url).searchParams.get("embed") === "1"
+    ? { ...headers, "content-security-policy": headers["content-security-policy"].replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
+    : headers;
+}
+
 const unavailable = () => new Response("Not found", { status: 404, headers });
 
 // Keep the response identical for all denied callers; log only an internal reason code.
@@ -46,7 +52,7 @@ export async function GET(req: Request) {
 <p>Taking part is optional. Open Oiii to choose one survey you genuinely qualify for. Do not select offers that ask you to pay.</p>
 <p>Any completed reward is checked manually and won't show in your balance right away.</p>
 <form method="post"><button type="submit">Continue to Oiii</button></form>
-</main></html>`, { headers: { ...headers, "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8" } });
+</main></html>`, { headers: { ...pilotHeaders(req), "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8" } });
 }
 
 export async function POST(req: Request) {
@@ -66,7 +72,7 @@ export async function POST(req: Request) {
 <p>If a survey does not open here, <a href="${wall}" target="_blank" rel="noopener noreferrer">open Oiii in a new tab</a>.</p>
 <iframe title="Oiii survey list" src="${wall}" width="100%" height="800" referrerpolicy="no-referrer"
   sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"></iframe>
-</main></html>`, { headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
+</main></html>`, { headers: { ...pilotHeaders(req), "content-type": "text/html; charset=utf-8" } });
   } catch {
     return new Response("Oiii is temporarily unavailable.", { status: 503, headers });
   }

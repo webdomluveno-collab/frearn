@@ -23,7 +23,7 @@ export async function resolveOiii(form: FormData) {
     if (!units || form.get("verified") !== "yes") redirect("/admin/oiii?result=not_reconciled");
     if (!oiiiReleaseEnabled(host)) {
       const pilot = oiiiPilotReleaseTarget(host);
-      if (!pilot || pilot.tx !== tx) redirect("/admin/oiii?result=not_reconciled");
+      if (!pilot || decision !== "approve" || pilot.amounts.get(tx) !== units) redirect("/admin/oiii?result=not_reconciled");
       const [identity, review] = await Promise.all([
         db.from("oiii_identities").select("external_uid").eq("user_id", pilot.userId).maybeSingle(),
         db.from("oiii_reviews").select("external_uid").eq("trans_id", tx).maybeSingle(),
