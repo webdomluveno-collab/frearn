@@ -35,6 +35,8 @@ async function pilot(req: Request) {
   return { user, settings };
 }
 
+// The same-origin referrer policy preserves Origin for the consent form POST.
+// A no-referrer policy would serialize Origin as null for this navigation.
 export async function GET(req: Request) {
   if (!(await pilot(req))) return unavailable();
   return new Response(`<!doctype html>
@@ -44,7 +46,7 @@ export async function GET(req: Request) {
 <p>Taking part is optional. Open Oiii to choose one survey you genuinely qualify for. Do not select offers that ask you to pay.</p>
 <p>Any completed reward is checked manually and won't show in your balance right away.</p>
 <form method="post"><button type="submit">Continue to Oiii</button></form>
-</main></html>`, { headers: { ...headers, "content-type": "text/html; charset=utf-8" } });
+</main></html>`, { headers: { ...headers, "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8" } });
 }
 
 export async function POST(req: Request) {
