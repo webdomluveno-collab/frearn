@@ -5,6 +5,17 @@ import { centsToUsd } from "@/lib/money";
 import type { FinancePeriod, FinanceResult } from "@/lib/admin/control-center";
 import styles from "./control-center.module.css";
 const money = (value: number | null | undefined) => value == null ? "Not available" : centsToUsd(value);
+const rewardTime = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Prague", year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "shortOffset" });
+function rewardProvider(provider: string | null) {
+    switch (provider?.toLowerCase()) {
+        case "cpx": return "CPX";
+        case "oiii": return "Oiii";
+        case "timewall": return "TimeWall";
+        case "moneyrain": return "MoneyRain";
+        case "offerwallgg": return "Offerwall.GG";
+        default: return provider || "Unattributed";
+    }
+}
 function Metric({ label, value, detail, accent }: {
     label: string;
     value: string;
@@ -40,6 +51,23 @@ export function ControlCenterView({ result, period }: {
       <section className={styles.section} aria-labelledby="providers"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>CREDIT-BACKED REPORTING</p><h2 id="providers">By provider</h2></div><span className={styles.pill}>USD · integer cents</span></div>
         <p className={styles.detail}>Ledger credits are counted once by their unique transaction. Held, rejected and duplicate callbacks do not create additional revenue here. This is not a complete provider invoice statement.</p>
         {r ? <><div className={styles.providers}>{r.providers.map(p => <article key={p.provider} className={styles.provider}><h3>{p.provider}</h3><dl><div><dt>Reported revenue</dt><dd>{money(p.revenueCents)}</dd></div><div><dt>Survey/offer rewards</dt><dd>{money(p.rewardsCents)}</dd></div><div><dt>Reward credits</dt><dd>{p.credits}</dd></div></dl></article>)}</div>{r.surveyOfferRewardsCents === 0 && <p className={styles.empty}>No confirmed positive survey or offer rewards in this period. Referral awards are shown separately; held callbacks and survey opens are not earnings.</p>}<p className={styles.detail}>Referral rewards are platform-funded and excluded from provider revenue and provider credit counts. Provider audit events in period: {r.events.count}; held: {r.events.held}; rejected or orphan reversals: {r.events.rejected}. Event status is diagnostic, not financial proof.</p></> : <p className={styles.empty}>Provider totals: Not available.</p>}
+      </section>
+      <section className={styles.section} aria-labelledby="latest-rewards">
+        <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>ALL PROVIDERS</p><h2 id="latest-rewards">Latest rewards</h2></div><span className={styles.pill}>Last 500 · Prague local time</span></div>
+        <p id="latest-rewards-description" className={styles.detail}>Confirmed survey and offer rewards, newest first, across all dates. Oiii uses the time Freearn received the reward confirmation. Approved amounts can include fractions of a cent not yet in the wallet.</p>
+        {r && !r.oiiiRewardHistoryAvailable && <p className={styles.detail}>Oiii micro-reward history is temporarily unavailable; whole-cent ledger credits are still shown.</p>}
+        {!r ? <p className={styles.empty}>Latest rewards: Not available.</p> : r.latestRewards.length === 0 ? <p className={styles.empty}>No confirmed rewards yet.</p> : (
+          <div className="max-h-[36rem] overflow-auto rounded-2xl border" role="region" aria-label="Latest rewards table" tabIndex={0}>
+            <table className="w-full min-w-max text-left text-sm" aria-describedby="latest-rewards-description">
+              <thead><tr>{["Recorded at", "Provider", "Member reward"].map(label => <th key={label} scope="col" className="border-b px-4 py-2">{label}</th>)}</tr></thead>
+              <tbody>{r.latestRewards.map(row => <tr key={row.id} className="border-b last:border-b-0">
+                <td className="whitespace-nowrap px-4 py-2"><time dateTime={row.creditedAt}>{rewardTime.format(new Date(row.creditedAt))}</time></td>
+                <td className="px-4 py-2">{rewardProvider(row.provider)}</td>
+                <td className="whitespace-nowrap px-4 py-2 tabular-nums">{row.exactUsd === null ? money(row.amountCents) : "$" + row.exactUsd}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>
+        )}
       </section>
       <section className={styles.section} aria-labelledby="balances"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>POINT-IN-TIME VIEW</p><h2 id="balances">What users can withdraw</h2></div></div><dl className={styles.breakdown}><div><dt>Available · after pending holds</dt><dd>{money(r?.liabilities.availableCents)}</dd></div><div><dt>Reserved for pending withdrawals</dt><dd>{money(r?.liabilities.reservedCents)}</dd></div><div><dt>Unconfirmed positive credits · excluded from liabilities</dt><dd>{money(r?.liabilities.unconfirmedCents)}</dd></div><div><dt>Negative confirmed balances · separate review amount</dt><dd>{money(r?.liabilities.deficitCents)}</dd></div></dl><p className={styles.detail}>Uses the same wallet summary rules as the customer UI. Reversed rows are excluded; confirmed withdrawals are already debited. Reservations are included once in liabilities and must not be added a second time from the pending-request card.</p></section>
       <section className={styles.section} aria-labelledby="unknown"><div className={styles.sectionHeading}><div><p className={styles.eyebrow}>HONEST ACCOUNTING</p><h2 id="unknown">What the records cannot tell us</h2></div></div><dl className={styles.breakdown}>{["Provider payments actually received", "Reconciled gross margin after provider chargebacks", "Advertising spend", "Other operating costs and actual transfer fees", "Net profit"].map(label => <div key={label}><dt>{label}</dt><dd>Not available</dd></div>)}</dl><p className={styles.detail}>There is no provider settlement, expense or fee ledger in the current schema. Reported revenue minus withdrawals is not profit. A paid request records an operator action, not independent proof of transfer or its net received amount.</p></section>

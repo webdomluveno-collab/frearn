@@ -47,14 +47,7 @@ export default async function EarnPage() {
         <div><span>02</span><p>Know the details.<small>Check rewards and requirements.</small></p></div>
         <div><span>03</span><p>Make it count.<small>Rewards wait for provider confirmation.</small></p></div>
       </div>
-      {oiiiPilot && (
-        <aside className="space-y-2 rounded-xl border p-4" aria-label="Private Oiii pilot">
-          <h2 className="font-semibold">Private Oiii test</h2>
-          <p>Optional: try one survey you genuinely qualify for. Any reward is checked manually.</p>
-          <a className="inline-block font-semibold underline" href="/api/providers/oiii/pilot">Open Oiii test</a>
-        </aside>
-      )}
-      <EarnProviderTabs cpxLive={cpxLive} theoremreachLive={theoremreachLive} offerwallggPreview={offerwallggPreview} offerwallggLive={offerwallggLive} moneyRainLive={moneyRainLive} moneyRainPending={moneyRainPending} oiiiLive={oiiiLive} />
+      <EarnProviderTabs cpxLive={cpxLive} theoremreachLive={theoremreachLive} offerwallggPreview={offerwallggPreview} offerwallggLive={offerwallggLive} moneyRainLive={moneyRainLive} moneyRainPending={moneyRainPending} oiiiLive={oiiiLive} oiiiPilot={oiiiPilot} />
 
       {showDemo && <DemoBrowser />}
     </div>

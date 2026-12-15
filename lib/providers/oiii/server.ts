@@ -1,5 +1,5 @@
 import "server-only";
-import { oiiiConfig, oiiiScope, oiiiTransactionId, oiiiUuid } from "./transport";
+import { oiiiConfig, oiiiScope, oiiiTransactionId, oiiiUnits, oiiiUuid } from "./transport";
 
 export const oiiiWallConfig = (host: string | null) =>
   process.env.OIII_WALL_ENABLED === "true" ? oiiiConfig(host ?? "", process.env) : null;
@@ -11,11 +11,18 @@ export const oiiiReviewReady = (host: string | null) =>
 export const oiiiReleaseEnabled = (host: string | null) =>
   oiiiReviewReady(host) && process.env.OIII_MANUAL_RELEASE_ENABLED === "true";
 
-/** A manually reconciled pilot can release only a single explicit transaction. */
+/** Allow only specifically reconciled, amount-pinned pilot credits in production. */
 export function oiiiPilotReleaseTarget(host: string | null) {
-  const tx = process.env.OIII_PILOT_RELEASE_TRANSACTION ?? "";
+  const values = process.env.OIII_PILOT_APPROVALS?.split(",") ?? [];
   const userId = process.env.OIII_PILOT_USER_ID ?? "";
-  if (host !== "freearn.online" || !oiiiReviewReady(host) ||
-      !oiiiTransactionId.test(tx) || !oiiiUuid.test(userId)) return null;
-  return { tx, userId };
+  if (host !== "freearn.online" || !oiiiReviewReady(host) || !oiiiUuid.test(userId) ||
+      !values.length || values.length > 10) return null;
+  const amounts = new Map<string, string>();
+  for (const value of values) {
+    const [tx, usd, ...extra] = value.split("=");
+    const units = usd ? oiiiUnits(usd) : null;
+    if (!oiiiTransactionId.test(tx) || !units || extra.length || amounts.has(tx)) return null;
+    amounts.set(tx, units);
+  }
+  return { amounts, userId };
 }

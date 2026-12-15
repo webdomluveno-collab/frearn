@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Flame } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CpxSurveyWall } from "./cpx-survey-wall";
 import { TheoremreachWall } from "./theoremreach-wall";
@@ -63,15 +64,19 @@ function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
  * TimeWall is live for all authenticated users: its wall URL is minted
  * server-side per session and opened in a new tab.
  */
-export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean }) {
+export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false, oiiiPilot = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean; oiiiPilot?: boolean }) {
+  const oiiiAvailable = oiiiLive || oiiiPilot;
+  const oiiiLaunch = oiiiPilot ? "/api/providers/oiii/pilot" : "/api/providers/oiii/wall";
+  const [showOiii, setShowOiii] = useState(false);
   const TABS = useMemo(() => [
-    ...BASE_TABS,
+    BASE_TABS[0],
+    ...(oiiiAvailable ? [OIII_TAB] : []),
+    ...BASE_TABS.slice(1),
     ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []),
     ...(moneyRainLive ? [MONEYRAIN_TAB] : []),
     ...(theoremreachLive ? [THEOREMREACH_TAB] : []),
-    ...(oiiiLive ? [OIII_TAB] : []),
     ALL_TAB,
-  ], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive, oiiiLive]);
+  ], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive, oiiiAvailable]);
   const [selected, setSelected] = useState<ProviderKey>("surveys");
   const [hashReady, setHashReady] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -125,6 +130,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
 
   const categories: Partial<Record<ProviderKey, { title: string; provider: string; icon: IconName; accent: string }>> = {
     surveys: { title: "Paid surveys", provider: "CPX Research", icon: "survey", accent: "bg-[#eee9ff] text-[#5236a5]" },
+    oiii: { title: "Oiii Surveys", provider: oiiiPilot ? "Private test" : "More surveys", icon: "survey", accent: "bg-[#fff0df] text-[#ad4019]" },
     timewall: { title: "Quick tasks", provider: "TimeWall", icon: "clock", accent: "bg-[#ddf3ec] text-[#115f50]" },
     offerwallgg: { title: "Games & offers", provider: offerwallggLive ? "Offerwall.GG" : "Admin preview · No rewards", icon: "game", accent: "bg-[#ffe9df] text-[#913c21]" },
     moneyrain: { title: "Paid ads", provider: "MoneyRain", icon: "activity", accent: "bg-[#fff0cd] text-[#775007]" },
@@ -151,7 +157,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
           : `surface min-h-[44px] rounded-xl px-3 py-1 text-sm ${navStyle} ${selectionStyle}`}
       >
         {category ? <>
-          <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${category.accent}`}><Icon name={category.icon} size={19} /></span>
+          <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${category.accent}`}>{t.key === "oiii" ? <Flame size={19} /> : <Icon name={category.icon} size={19} />}</span>
           <span className="min-w-0"><strong className="block text-sm leading-tight">{category.title}</strong><small className="muted mt-1 block text-xs">{category.provider}</small></span>
         </> : t.label}
       </button>
@@ -206,7 +212,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
               <p>Availability varies by country and device. Check each provider’s reward and requirements before you start.</p>
             </div>
           </section>
-        ) : active === "surveys" ? (
+        ) : (active === "surveys" || (active === "oiii" && oiiiAvailable)) ? (
           <section aria-label="Surveys" className="space-y-4">
             <div className="section-title">
               <div>
@@ -214,6 +220,9 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
                 <p>Complete surveys matched to your profile and earn rewards.</p>
               </div>
             </div>
+            <div className={oiiiAvailable ? "grid min-w-0 items-start gap-4 xl:grid-cols-2" : ""}>
+              <section aria-label="CPX Research" className={active === "oiii" ? "hidden min-w-0 space-y-3 xl:block" : "min-w-0 space-y-3"}>
+                {oiiiAvailable && <h3 className="text-base font-semibold">CPX Research</h3>}
             {cpxLive ? (
               <CpxSurveyWall />
             ) : (
@@ -229,6 +238,29 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
                 </p>
               </div>
             )}
+              </section>
+              {oiiiAvailable && (
+                <section aria-label="Oiii Surveys" className={active === "surveys" ? "hidden min-w-0 space-y-3 xl:block" : "min-w-0 space-y-3"}>
+                  <div className="surface rounded-2xl border border-primary/30 p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Flame aria-hidden="true" size={20} className="shrink-0 text-orange-600 dark:text-orange-400" />
+                      <h3 className="text-base font-semibold">Oiii Surveys</h3>
+                      {oiiiPilot && <Badge>Private test</Badge>}
+                    </div>
+                    <p className="muted mt-2 text-sm">More surveys, separate from the direct TimeWall tab. Verified rewards are reviewed before they enter your balance.</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      {!showOiii && <button type="button" className="btn btn-primary" onClick={() => setShowOiii(true)}>Show Oiii surveys</button>}
+                      <a className="text-link inline-flex min-h-[44px] items-center gap-2 text-sm" href={oiiiLaunch} target="_blank" rel="noopener noreferrer">Open in a new tab <Icon name="external" size={16} /></a>
+                    </div>
+                  </div>
+                  {showOiii && <iframe title="Oiii survey wall"
+                    className={oiiiPilot ? "block h-[950px] w-full rounded-2xl border" : "block h-[800px] w-full rounded-2xl border"}
+                    src={oiiiPilot ? oiiiLaunch + "?embed=1" : oiiiLaunch} loading="lazy"
+                    referrerPolicy={oiiiPilot ? "same-origin" : "no-referrer"}
+                    sandbox={oiiiPilot ? undefined : "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"} />}
+                </section>
+              )}
+            </div>
           </section>
         ) : active === "theoremreach" ? (
           <section aria-label="TheoremReach" className="space-y-4">
@@ -244,19 +276,6 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
           <section aria-label={offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"} className="space-y-4">
             <div className="section-title"><div><h2>{offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"}</h2><p>{offerwallggLive ? "Earn from surveys, offers, games, and short ads. Ad rewards below 1¢ add up until a whole cent moves to your balance." : "Admin preview only. No rewards are credited."}</p></div></div>
             <OfferwallggPreview />
-          </section>
-        ) : active === "oiii" && oiiiLive ? (
-          <section aria-label="Oiii Surveys" className="space-y-4">
-            <div className="section-title"><div>
-              <h2>Oiii Surveys</h2>
-              <p>These surveys are managed by Oiii and may open its TimeWall profile. This is separate from the direct TimeWall tab.</p>
-            </div><Badge>Oiii</Badge></div>
-            <div className="surface muted-panel provider-unavailable">
-              <p className="muted">Freearn shares 50% of verified Oiii publisher payments. Rewards are reviewed before they enter the Freearn balance.</p>
-              <a className="btn btn-primary" href="/api/providers/oiii/wall" target="_blank" rel="noopener noreferrer">
-                Open Oiii Surveys <Icon name="external" size={17} />
-              </a>
-            </div>
           </section>
         ) : active === "moneyrain" && moneyRainLive ? (
           <section aria-label="Paid ads by MoneyRain" className="space-y-4">
