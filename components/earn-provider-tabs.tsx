@@ -64,9 +64,10 @@ function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
  * TimeWall is live for all authenticated users: its wall URL is minted
  * server-side per session and opened in a new tab.
  */
-export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false, oiiiPilot = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean; oiiiPilot?: boolean }) {
-  const oiiiAvailable = oiiiLive || oiiiPilot;
-  const oiiiLaunch = oiiiPilot ? "/api/providers/oiii/pilot" : "/api/providers/oiii/wall";
+export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false, oiiiPilot = false, oiiiLimited = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean; oiiiPilot?: boolean; oiiiLimited?: boolean }) {
+  const oiiiConsent = oiiiPilot || oiiiLimited;
+  const oiiiAvailable = oiiiLive || oiiiConsent;
+  const oiiiLaunch = oiiiConsent ? "/api/providers/oiii/pilot" : "/api/providers/oiii/wall";
   const [showOiii, setShowOiii] = useState(false);
   const TABS = useMemo(() => [
     BASE_TABS[0],
@@ -130,7 +131,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
 
   const categories: Partial<Record<ProviderKey, { title: string; provider: string; icon: IconName; accent: string }>> = {
     surveys: { title: "Paid surveys", provider: "CPX Research", icon: "survey", accent: "bg-[#eee9ff] text-[#5236a5]" },
-    oiii: { title: "Oiii Surveys", provider: oiiiPilot ? "Private test" : "More surveys", icon: "survey", accent: "bg-[#fff0df] text-[#ad4019]" },
+    oiii: { title: "Oiii Surveys", provider: "More surveys", icon: "survey", accent: "bg-[#fff0df] text-[#ad4019]" },
     timewall: { title: "Quick tasks", provider: "TimeWall", icon: "clock", accent: "bg-[#ddf3ec] text-[#115f50]" },
     offerwallgg: { title: "Games & offers", provider: offerwallggLive ? "Offerwall.GG" : "Admin preview · No rewards", icon: "game", accent: "bg-[#ffe9df] text-[#913c21]" },
     moneyrain: { title: "Paid ads", provider: "MoneyRain", icon: "activity", accent: "bg-[#fff0cd] text-[#775007]" },
@@ -245,19 +246,18 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
                     <div className="flex flex-wrap items-center gap-2">
                       <Flame aria-hidden="true" size={20} className="shrink-0 text-orange-600 dark:text-orange-400" />
                       <h3 className="text-base font-semibold">Oiii Surveys</h3>
-                      {oiiiPilot && <Badge>Private test</Badge>}
                     </div>
-                    <p className="muted mt-2 text-sm">More surveys, separate from the direct TimeWall tab. Verified rewards are reviewed before they enter your balance.</p>
+                    <p className="muted mt-2 text-sm">More surveys to choose from. We review confirmed rewards before adding them to your balance.</p>
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       {!showOiii && <button type="button" className="btn btn-primary" onClick={() => setShowOiii(true)}>Show Oiii surveys</button>}
                       <a className="text-link inline-flex min-h-[44px] items-center gap-2 text-sm" href={oiiiLaunch} target="_blank" rel="noopener noreferrer">Open in a new tab <Icon name="external" size={16} /></a>
                     </div>
                   </div>
                   {showOiii && <iframe title="Oiii survey wall"
-                    className={oiiiPilot ? "block h-[950px] w-full rounded-2xl border" : "block h-[800px] w-full rounded-2xl border"}
-                    src={oiiiPilot ? oiiiLaunch + "?embed=1" : oiiiLaunch} loading="lazy"
-                    referrerPolicy={oiiiPilot ? "same-origin" : "no-referrer"}
-                    sandbox={oiiiPilot ? undefined : "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"} />}
+                    className={oiiiConsent ? "block h-[950px] w-full rounded-2xl border" : "block h-[800px] w-full rounded-2xl border"}
+                    src={oiiiConsent ? oiiiLaunch + "?embed=1" : oiiiLaunch} loading="lazy"
+                    referrerPolicy={oiiiConsent ? "same-origin" : "no-referrer"}
+                    sandbox={oiiiConsent ? undefined : "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"} />}
                 </section>
               )}
             </div>
