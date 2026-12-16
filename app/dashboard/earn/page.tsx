@@ -1,4 +1,4 @@
-import { oiiiReviewReady, oiiiWallConfig } from "@/lib/providers/oiii/server";
+import { oiiiLimitedAccessReady, oiiiReviewReady, oiiiWallConfig } from "@/lib/providers/oiii/server";
 import { headers } from "next/headers";
 import { getMoneyRainPending, moneyRainWallConfig } from "@/lib/providers/moneyrain/server";
 import { EarnProviderTabs } from "@/components/earn-provider-tabs";
@@ -29,6 +29,7 @@ export default async function EarnPage() {
   const moneyRainPending = user && moneyRainLive ? await getMoneyRainPending(user.id).catch(() => null) : null;
   const oiii = user && process.env.OIII_WALL_ENABLED === "true" ? oiiiWallConfig((await headers()).get("host")) : null;
   const oiiiLive = Boolean(user && oiii && (oiii.scope === "live" || isAdminEmail(user.email)));
+  const oiiiLimited = Boolean(user && oiiiLimitedAccessReady((await headers()).get("host")));
   const oiiiPilot = Boolean(user && process.env.OIII_PILOT_READY === "true" &&
     user.id === process.env.OIII_PILOT_USER_ID && (await headers()).get("host") === "freearn.online" &&
     oiiiReviewReady("freearn.online"));
@@ -47,7 +48,7 @@ export default async function EarnPage() {
         <div><span>02</span><p>Know the details.<small>Check rewards and requirements.</small></p></div>
         <div><span>03</span><p>Make it count.<small>Rewards wait for provider confirmation.</small></p></div>
       </div>
-      <EarnProviderTabs cpxLive={cpxLive} theoremreachLive={theoremreachLive} offerwallggPreview={offerwallggPreview} offerwallggLive={offerwallggLive} moneyRainLive={moneyRainLive} moneyRainPending={moneyRainPending} oiiiLive={oiiiLive} oiiiPilot={oiiiPilot} />
+      <EarnProviderTabs cpxLive={cpxLive} theoremreachLive={theoremreachLive} offerwallggPreview={offerwallggPreview} offerwallggLive={offerwallggLive} moneyRainLive={moneyRainLive} moneyRainPending={moneyRainPending} oiiiLive={oiiiLive} oiiiPilot={oiiiPilot} oiiiLimited={oiiiLimited} />
 
       {showDemo && <DemoBrowser />}
     </div>

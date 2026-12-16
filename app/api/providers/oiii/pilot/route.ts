@@ -1,6 +1,8 @@
 import { getSessionUser, getSupabaseAdmin } from "@/lib/auth/server";
 import { oiiiConfig, oiiiUuid, oiiiWallUrl } from "@/lib/providers/oiii/transport";
 
+import { oiiiLimitedAccessReady } from "@/lib/providers/oiii/server";
+
 export const dynamic = "force-dynamic";
 const origin = "https://freearn.online";
 const headers = {
@@ -30,27 +32,30 @@ async function pilot(req: Request) {
   const url = new URL(req.url);
   const invited = process.env.OIII_PILOT_USER_ID ?? "";
   if (url.origin !== origin) return denied("host");
-  if (!oiiiUuid.test(invited)) return denied("invitation");
+  const limited = oiiiLimitedAccessReady(url.hostname);
+  const individual = process.env.OIII_PILOT_READY === "true" && oiiiUuid.test(invited);
+  if (!limited && !individual) return denied("pilot-disabled");
   if (process.env.OIII_REVIEW_ENABLED !== "true") return denied("review-disabled");
-  if (process.env.OIII_PILOT_READY !== "true") return denied("pilot-disabled");
   const settings = oiiiConfig(url.hostname, process.env);
   if (!settings || settings.scope !== "live") return denied("provider-config");
   const user = await getSessionUser();
   if (!user) return denied("no-session");
-  if (user.id !== invited) return denied("wrong-account");
-  return { user, settings };
+  if (individual && user.id === invited) return { user, settings, limited: false };
+  if (!limited) return denied("wrong-account");
+  return { user, settings, limited: true };
 }
 
 // The same-origin referrer policy preserves Origin for the consent form POST.
 // A no-referrer policy would serialize Origin as null for this navigation.
 export async function GET(req: Request) {
-  if (!(await pilot(req))) return unavailable();
+  const allowed = await pilot(req);
+  if (!allowed) return unavailable();
   return new Response(`<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Freearn | Oiii pilot</title>
-<main><h1>Private Oiii survey pilot</h1>
+<title>Freearn | Oiii Surveys</title>
+<main><h1>Oiii Surveys</h1>
 <p>Taking part is optional. Open Oiii to choose one survey you genuinely qualify for. Do not select offers that ask you to pay.</p>
-<p>Any completed reward is checked manually and won't show in your balance right away.</p>
+<p>Rewards are reviewed manually and won't show in your balance right away.${allowed.limited ? " Access is currently limited to the first five members who join." : ""}</p>
 <form method="post"><button type="submit">Continue to Oiii</button></form>
 </main></html>`, { headers: { ...pilotHeaders(req), "referrer-policy": "same-origin", "content-type": "text/html; charset=utf-8" } });
 }
@@ -60,14 +65,17 @@ export async function POST(req: Request) {
   const allowed = await pilot(req);
   if (!allowed) return unavailable();
   try {
-    const { data, error } = await getSupabaseAdmin().rpc("ensure_oiii_identity", { p_user_id: allowed.user.id });
+    const rpc = allowed.limited ? "enroll_oiii_limited_access" : "ensure_oiii_identity";
+    const { data, error } = await getSupabaseAdmin().rpc(rpc, { p_user_id: allowed.user.id });
+    if (allowed.limited && !error && data === null)
+      return new Response("Oiii access is limited right now. Verify your email before joining. If all places are taken, you can still find surveys on CPX.", { status: 409, headers: pilotHeaders(req) });
     if (error || typeof data !== "string" || !oiiiUuid.test(data)) throw new Error("Identity unavailable");
     // The provider origin and path segments are validated; escape for HTML attributes.
     const wall = oiiiWallUrl(allowed.settings.apiKey, data).replace(/[&"<>]/g, (c) =>
       ({ "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" })[c] ?? "");
     return new Response(`<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Freearn | Oiii pilot</title>
+<title>Freearn | Oiii Surveys</title>
 <main><h1>Oiii surveys</h1>
 <p>If a survey does not open here, <a href="${wall}" target="_blank" rel="noopener noreferrer">open Oiii in a new tab</a>.</p>
 <iframe title="Oiii survey list" src="${wall}" width="100%" height="800" referrerpolicy="no-referrer"

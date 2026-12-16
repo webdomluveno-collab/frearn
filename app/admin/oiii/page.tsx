@@ -30,6 +30,8 @@ export default async function OiiiAdmin({ searchParams }: { searchParams?: Promi
   const pilotIdentity = pilot ? await db.from("oiii_identities")
     .select("external_uid").eq("user_id", pilot.userId).maybeSingle() : null;
   const pilotUid = !pilotIdentity?.error ? pilotIdentity?.data?.external_uid : null;
+  const seats = await db.from("oiii_limited_access").select("external_uid").limit(5);
+  const joined = new Set(seats.error ? [] : seats.data.map(row => row.external_uid));
   const { data, error } = await db.from("oiii_reviews")
     .select("trans_id,external_uid,gross_units,state,received_at")
     .in("state", ["pending", "reversal_pending"]).order("state", { ascending: false }).order("received_at").limit(75);
@@ -38,7 +40,7 @@ export default async function OiiiAdmin({ searchParams }: { searchParams?: Promi
   return <main className="container space-y-6 p-6">
     <h1 className="text-2xl font-bold">Oiii survey reviews</h1>
     <p>Compare the transaction ID, user token, status and publisher amount with Oiii’s report. Approve only once the publisher payment is reconciled. This changes a Freearn balance, not a withdrawal.</p>
-    {!release && <p>{pilotUid ? "Only individually reconciled pilot rewards can be approved." : "Balance updates are disabled."}</p>}
+    {!release && <p>{pilotUid || joined.size ? "Only individually reconciled rewards from enabled accounts can be approved." : "Balance updates are disabled."}</p>}
     {message && <p role="status">{message}</p>}
     {error ? <p role="alert">Oiii reviews are temporarily unavailable.</p> : !data?.length ? <p>No rewards awaiting review.</p> :
       <ul className="space-y-4">{data.map((row) => {
@@ -47,7 +49,7 @@ export default async function OiiiAdmin({ searchParams }: { searchParams?: Promi
           <p><strong>{row.trans_id}</strong> · {reversal ? "Reversal to reconcile" : "Reward to reconcile"} · {new Date(row.received_at).toISOString()}</p>
           <p>Oiii user token: {row.external_uid}</p>
           <p>Reported publisher amount: ${oiiiUsd(row.gross_units)} · User share: ${oiiiUsd(row.gross_units, true)}</p>
-          {(release || (!reversal && pilot?.amounts.get(row.trans_id) === String(row.gross_units) && pilotUid === row.external_uid)) && <form action={resolveOiii} className="flex flex-wrap gap-3">
+          {(release || joined.has(row.external_uid) || (!reversal && pilot?.amounts.get(row.trans_id) === String(row.gross_units) && pilotUid === row.external_uid)) && <form action={resolveOiii} className="flex flex-wrap gap-3">
             <input type="hidden" name="transaction" value={row.trans_id} />
             <input type="hidden" name="decision" value={reversal ? "reverse" : "approve"} />
             <label>Verified publisher USD <input name="amount" required inputMode="decimal" className="border p-2" /></label>

@@ -1,6 +1,8 @@
 import { ButtonLink } from "./primitives";
 import { Icon } from "./icon";
 import { centsToUsd } from "@/lib/money";
+import { FractionalRewards } from "./fractional-rewards";
+import type { FractionalReward } from "@/lib/wallet/fractional";
 import { siteConfig } from "@/config/site";
 import { VerifiedAmount } from "./motion";
 
@@ -10,11 +12,13 @@ export function BalanceOverview({
   pendingCents,
   lifetimeCents,
   actions = true,
+  fractionalRewards = [],
 }: {
   availableCents: number;
   pendingCents: number;
   lifetimeCents: number;
   actions?: boolean;
+  fractionalRewards?: FractionalReward[];
 }) {
   return (
     <section className="member-balance" aria-label="Your balances">
@@ -31,6 +35,7 @@ export function BalanceOverview({
         </VerifiedAmount>
       </strong>
       <p>Confirmed rewards. Your next move.</p>
+      <FractionalRewards rewards={fractionalRewards} />
       {actions && (
         <ButtonLink href="/dashboard/wallet">
           {availableCents < siteConfig.withdrawalsFromCents

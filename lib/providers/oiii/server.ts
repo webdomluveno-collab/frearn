@@ -11,6 +11,11 @@ export const oiiiReviewReady = (host: string | null) =>
 export const oiiiReleaseEnabled = (host: string | null) =>
   oiiiReviewReady(host) && process.env.OIII_MANUAL_RELEASE_ENABLED === "true";
 
+/** Independent launch switch: the global Oiii wall remains disabled. */
+export const oiiiLimitedAccessReady = (host: string | null) =>
+  host === "freearn.online" && process.env.OIII_LIMITED_ACCESS_ENABLED === "true" &&
+  oiiiReviewReady(host) && Boolean(oiiiConfig(host, process.env));
+
 /** Allow only specifically reconciled, amount-pinned pilot credits in production. */
 export function oiiiPilotReleaseTarget(host: string | null) {
   const values = process.env.OIII_PILOT_APPROVALS?.split(",") ?? [];

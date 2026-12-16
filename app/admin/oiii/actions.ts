@@ -22,15 +22,17 @@ export async function resolveOiii(form: FormData) {
   if (decision !== "reject") {
     if (!units || form.get("verified") !== "yes") redirect("/admin/oiii?result=not_reconciled");
     if (!oiiiReleaseEnabled(host)) {
-      const pilot = oiiiPilotReleaseTarget(host);
-      if (!pilot || decision !== "approve" || pilot.amounts.get(tx) !== units) redirect("/admin/oiii?result=not_reconciled");
-      const [identity, review] = await Promise.all([
-        db.from("oiii_identities").select("external_uid").eq("user_id", pilot.userId).maybeSingle(),
-        db.from("oiii_reviews").select("external_uid").eq("trans_id", tx).maybeSingle(),
-      ]);
-      if (identity.error || review.error || !identity.data?.external_uid ||
-          review.data?.external_uid !== identity.data.external_uid)
+      const review = await db.from("oiii_reviews").select("external_uid,gross_units").eq("trans_id", tx).maybeSingle();
+      if (review.error || !review.data || String(review.data.gross_units) !== units)
         redirect("/admin/oiii?result=not_reconciled");
+      const seat = await db.from("oiii_limited_access").select("external_uid").eq("external_uid", review.data.external_uid).maybeSingle();
+      if (seat.error || !seat.data) {
+        const pilot = oiiiPilotReleaseTarget(host);
+        if (!pilot || decision !== "approve" || pilot.amounts.get(tx) !== units) redirect("/admin/oiii?result=not_reconciled");
+        const identity = await db.from("oiii_identities").select("external_uid").eq("user_id", pilot.userId).maybeSingle();
+        if (identity.error || !identity.data?.external_uid || review.data.external_uid !== identity.data.external_uid)
+          redirect("/admin/oiii?result=not_reconciled");
+      }
     }
   }
   const { data, error } = await db.rpc("resolve_oiii_review", {
