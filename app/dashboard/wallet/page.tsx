@@ -1,3 +1,4 @@
+import { getMyFractionalRewards } from "@/lib/db/fractional-wallet";
 import { getSessionUser } from "@/lib/auth/server";
 import { getMyLedger } from "@/lib/db/wallet";
 import { listMyWithdrawals } from "@/lib/db/withdrawals";
@@ -7,7 +8,7 @@ import { toWithdrawalListItem } from "@/lib/withdrawal-presentation";
 
 export default async function WalletPage() {
   const user = await getSessionUser();
-  const txns = await getMyLedger(user?.id ?? null);
+  const [txns, fractionalRewards] = await Promise.all([getMyLedger(user?.id ?? null), getMyFractionalRewards(user)]);
   let withdrawals: WithdrawalListItem[] = [];
   let withdrawalsUnavailable = false;
   if (user) {
@@ -17,5 +18,5 @@ export default async function WalletPage() {
       withdrawalsUnavailable = true;
     }
   }
-  return <WalletView txns={txns} summary={summarizeLedger(txns)} withdrawals={withdrawals} withdrawalsUnavailable={withdrawalsUnavailable} />;
+  return <WalletView fractionalRewards={fractionalRewards} txns={txns} summary={summarizeLedger(txns)} withdrawals={withdrawals} withdrawalsUnavailable={withdrawalsUnavailable} />;
 }

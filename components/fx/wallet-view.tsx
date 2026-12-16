@@ -3,6 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { centsToUsd } from "@/lib/money";
+import { FractionalRewards } from "./fractional-rewards";
+import type { FractionalReward } from "@/lib/wallet/fractional";
 import { siteConfig } from "@/config/site";
 import { toFxTransaction, type FxTransaction } from "@/lib/fx";
 import type { WalletSummary } from "@/lib/wallet/ledger";
@@ -283,11 +285,13 @@ export function WalletView({
   summary,
   withdrawals,
   withdrawalsUnavailable = false,
+  fractionalRewards = [],
 }: {
   txns: LedgerTransaction[];
   summary: WalletSummary;
   withdrawals: WithdrawalListItem[];
   withdrawalsUnavailable?: boolean;
+  fractionalRewards?: FractionalReward[];
 }) {
   const [tab, setTab] = useState("activity");
   const [status, setStatus] = useState("all");
@@ -333,6 +337,7 @@ export function WalletView({
           </div>
           <strong className="wallet-total"><VerifiedAmount value={availableCents}>{centsToUsd(availableCents)}</VerifiedAmount></strong>
           <p>Confirmed rewards, minus any reserved withdrawals.</p>
+          <FractionalRewards rewards={fractionalRewards} />
           <span className="wallet-currency">USD</span>
           <div className="balance-decoration" aria-hidden="true"><i /><i /><i /></div>
         </section>

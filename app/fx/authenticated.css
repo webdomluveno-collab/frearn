@@ -2493,3 +2493,18 @@ html .app-shell .member-balance {
     right: -26%;
   }
 }
+
+/* Fractional accrued amounts are distinct from the cash-out balance. */
+.fractional-rewards {
+  position: relative;
+  z-index: 1;
+  max-width: 22rem;
+  margin-block: 0.6rem 0.85rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 2px solid currentColor;
+  font-size: 0.85rem;
+}
+.fractional-rewards dl { margin-block: 0.2rem; }
+.fractional-rewards dl > div { display: flex; flex-wrap: wrap; column-gap: 0.55rem; }
+.fractional-rewards dd { margin: 0; font-variant-numeric: tabular-nums; }
+.fractional-rewards small { display: block; font-size: 0.76rem; line-height: 1.4; }

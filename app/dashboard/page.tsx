@@ -1,3 +1,4 @@
+import { getMyFractionalRewards } from "@/lib/db/fractional-wallet";
 import { RewardsDashboardPreview } from "@/components/rewards/integrations";
 import { CommunityInvitation } from "@/components/community-invitation";
 import Link from "next/link";
@@ -18,7 +19,7 @@ import { TransactionList } from "@/components/fx/transactions";
 
 export default async function DashboardOverview() {
   const user = await getSessionUser();
-  const txns = await getMyLedger(user?.id ?? null);
+  const [txns, fractionalRewards] = await Promise.all([getMyLedger(user?.id ?? null), getMyFractionalRewards(user)]);
   const s = summarizeLedger(txns);
   const name = displayName(user?.email);
   const fresh = txns.length === 0;
@@ -78,6 +79,7 @@ export default async function DashboardOverview() {
           availableCents={s.availableCents}
           pendingCents={s.pendingCents}
           lifetimeCents={s.lifetimeCents}
+          fractionalRewards={fractionalRewards}
         />
       </section>
       <div className="payout-reminder">
