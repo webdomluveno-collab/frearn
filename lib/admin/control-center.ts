@@ -33,23 +33,13 @@ function add(a: number, b: number): number {
 }
 const sum = (rows: FinanceLedger[], field: "amount_cents" | "publisher_revenue_cents") => rows.reduce((n, r) => add(n, r[field]), 0);
 /** Server-side only. Gross credit-time figures are NOT provider cash receipts or net profit. */
-export function calculateFinance(ledger: FinanceLedger[], withdrawals: FinanceWithdrawal[], events: FinanceEvent[], period: FinancePeriod, asOf: string, oiii: Array<{ trans_id: string; gross_units: number; received_at: string }> | null = null) {
+export function calculateFinance(ledger: FinanceLedger[], withdrawals: FinanceWithdrawal[], events: FinanceEvent[], period: FinancePeriod, asOf: string) {
     const end = Date.parse(asOf);
     ledger = ledger.filter(r => Date.parse(r.created_at) <= end);
     withdrawals = withdrawals.filter(r => Date.parse(r.created_at) <= end);
     const start = period === "all" ? -Infinity : end - Number(period) * 86400000;
     const inPeriod = (value: string) => Date.parse(value) >= start && Date.parse(value) <= end;
     const surveyOfferRewards = ledger.filter(r => r.status === "confirmed" && r.amount_cents > 0 && (r.type === "survey_reward" || r.type === "offer_reward") && inPeriod(r.created_at));
-    const latestRewards = [
-        ...ledger.filter(row => row.status === "confirmed" && row.amount_cents > 0 &&
-            (row.type === "survey_reward" || row.type === "offer_reward") &&
-            !(oiii !== null && row.provider === "oiii" && row.provider_transaction_id?.startsWith("approve:")))
-            .map(row => ({ id: row.id, provider: row.provider, amountCents: row.amount_cents, exactUsd: null as string | null, creditedAt: row.created_at })),
-        ...(oiii ?? []).map(row => ({
-            id: "oiii:" + row.trans_id, provider: "oiii", amountCents: null,
-            exactUsd: (row.gross_units / 200_000_000).toFixed(9).replace(/0+$/, "").replace(/\.$/, ""), creditedAt: row.received_at,
-        })),
-    ].sort((a, b) => Date.parse(b.creditedAt) - Date.parse(a.creditedAt) || a.id.localeCompare(b.id)).slice(0, 500);
     const referralRewards = ledger.filter(r => r.status === "confirmed" && r.type === "referral_reward" && r.amount_cents > 0 && inPeriod(r.created_at));
     // Only known mappings whose callback code persists publisher cents on the unique credit.
     const knownProviders = ["cpx", "adgem", "timewall"];
@@ -85,7 +75,7 @@ export function calculateFinance(ledger: FinanceLedger[], withdrawals: FinanceWi
         deficitCents = add(deficitCents, Math.max(0, -raw));
     }
     return {
-        asOf, period, providers, latestRewards, oiiiRewardHistoryAvailable: oiii !== null, surveyOfferRewardsCents, referralRewardsCents, totalRewardCostsCents, reportedRevenueCents,
+        asOf, period, providers, surveyOfferRewardsCents, referralRewardsCents, totalRewardCostsCents, reportedRevenueCents,
         creditSpreadCents: reportedRevenueCents === null ? null : add(reportedRevenueCents, -totalRewardCostsCents),
         paid: { count: paid.length, cents: paid.reduce((n, r) => add(n, r.amount_cents), 0) },
         pending: { count: pending.length, cents: pending.reduce((n, r) => add(n, r.amount_cents), 0) },
@@ -120,16 +110,6 @@ export async function readFinanceRows<T>(db: ReturnType<typeof getSupabaseAdmin>
     }
     return rows;
 }
-/** Approved Oiii micro-rewards accumulate before entering the cents-only wallet ledger. */
-async function readApprovedOiii(db: ReturnType<typeof getSupabaseAdmin>, asOf: string) {
-    try {
-        const { data, error } = await db.from("oiii_reviews")
-            .select("trans_id,gross_units,received_at").eq("state", "approved").lte("reviewed_at", asOf)
-            .order("received_at", { ascending: false }).order("trans_id", { ascending: true }).limit(500);
-        const parsed = z.array(z.object({ trans_id: z.string().min(1), gross_units: z.number().int().positive().max(100_000_000_000), received_at: z.string().refine(value => Number.isFinite(Date.parse(value))) })).safeParse(data);
-        return !error && parsed.success ? parsed.data : null;
-    } catch { return null; }
-}
 export type FinanceResult = {
     status: "ready";
     report: FinanceReport;
@@ -147,13 +127,12 @@ export async function getControlCenter(period: FinancePeriod): Promise<FinanceRe
     try {
         const db = getSupabaseAdmin();
         const asOf = new Date().toISOString();
-        const [ledger, withdrawals, events, oiii] = await Promise.all([
+        const [ledger, withdrawals, events] = await Promise.all([
             readFinanceRows(db, "ledger_transactions", "id,user_id,type,status,amount_cents,publisher_revenue_cents,provider,provider_transaction_id,created_at", "created_at", asOf, financeLedgerSchema),
             readFinanceRows(db, "withdrawal_requests", "id,amount_cents,status,created_at,updated_at", "created_at", asOf, financeWithdrawalSchema),
             readFinanceRows(db, "provider_events", "id,provider,processing_status,received_at", "received_at", asOf, financeEventSchema),
-            readApprovedOiii(db, asOf),
         ]);
-        return { status: "ready", report: calculateFinance(ledger, withdrawals, events, period, asOf, oiii) };
+        return { status: "ready", report: calculateFinance(ledger, withdrawals, events, period, asOf) };
     }
     catch {
         // Never expose PostgREST messages, keys, row contents or partial/false-zero financial totals.

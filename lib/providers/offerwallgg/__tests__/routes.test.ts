@@ -57,13 +57,13 @@ describe("Offerwall.GG locked down server routes", () => {
   it("requires login and administrator email for preview; never emits paid URL", async () => {
     await withEnv(ENV, async () => {
       vi.mocked(getSessionUser).mockResolvedValue(null);
-      expect((await wallGET()).status).toBe(401);
+      expect((await wallGET(new Request("https://freearn.online/api/providers/offerwallgg/wall"))).status).toBe(401);
       vi.mocked(getSessionUser).mockResolvedValue({ id: USER, email: "other@example.com" });
       vi.mocked(isAdminEmail).mockReturnValue(false);
-      expect((await wallGET()).status).toBe(403);
+      expect((await wallGET(new Request("https://freearn.online/api/providers/offerwallgg/wall"))).status).toBe(403);
       vi.mocked(getSessionUser).mockResolvedValue({ id: USER, email: "admin@example.com" });
       vi.mocked(isAdminEmail).mockReturnValue(true);
-      const response = await wallGET();
+      const response = await wallGET(new Request("https://freearn.online/api/providers/offerwallgg/wall"));
       expect(response.status).toBe(200);
       expect(response.headers.get("Cache-Control")).toContain("no-store");
       const data = (await response.json()) as { url: string; previewOnly: boolean };
@@ -77,7 +77,7 @@ describe("Offerwall.GG locked down server routes", () => {
     await withEnv({ ...ENV, OFFERWALLGG_PREVIEW_ENABLED: undefined }, async () => {
       vi.mocked(getSessionUser).mockResolvedValue({ id: USER, email: "admin@example.com" });
       vi.mocked(isAdminEmail).mockReturnValue(true);
-      expect((await wallGET()).status).toBe(503);
+      expect((await wallGET(new Request("https://freearn.online/api/providers/offerwallgg/wall"))).status).toBe(503);
     });
   });
 
@@ -141,11 +141,11 @@ describe("Offerwall.GG live gates and reconciled money callbacks", () => {
     await withEnv({ ...LIVE, OFFERWALLGG_WALL_ENABLED: undefined }, async () => {
       vi.mocked(getSessionUser).mockResolvedValue({ id: USER, email: "user@example.com" });
       vi.mocked(isAdminEmail).mockReturnValue(false);
-      expect((await wallGET()).status).toBe(403);
+      expect((await wallGET(new Request("https://freearn.online/api/providers/offerwallgg/wall"))).status).toBe(403);
     });
     await withEnv(LIVE, async () => {
       vi.mocked(getSessionUser).mockResolvedValue({ id: USER, email: "user@example.com" });
-      const response = await wallGET();
+      const response = await wallGET(new Request("https://freearn.online/api/providers/offerwallgg/wall"));
       const data = (await response.json()) as { url: string; previewOnly: boolean };
       expect(response.status).toBe(200);
       expect(data.previewOnly).toBe(false);
