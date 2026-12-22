@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({ user: vi.fn(), admin: vi.fn(), report: vi.fn()
 vi.mock("next/navigation", () => ({ notFound: mocks.notFound }));
 vi.mock("@/lib/auth/server", () => ({ getSessionUser: mocks.user, isAdminEmail: mocks.admin }));
 vi.mock("@/lib/admin/control-center", async (importOriginal) => ({ ...(await importOriginal<object>()), getControlCenter: mocks.report }));
+vi.mock("@/lib/admin/latest-rewards", () => ({ getLatestRewards: vi.fn().mockResolvedValue({ status: "unavailable" }) }));
 import Page from "@/app/admin/control-center/page";
 import { ControlCenterView } from "@/components/admin/control-center-view";
 import { calculateFinance, type FinanceLedger } from "./control-center";
