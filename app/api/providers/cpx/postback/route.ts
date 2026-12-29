@@ -10,11 +10,12 @@ import {
 import { isCpxConfigured, verifyPostbackHash } from "@/lib/providers/cpx/server";
 import { processCpxPostback } from "@/lib/providers/cpx/process";
 import { SupabaseCpxStore } from "@/lib/db/cpx-store";
+import { verifyCpxSourceProof } from "@/netlify/edge-functions/cpx-postback-ip";
 
 /**
  * CPX Research server-to-server postback (server-only).
  *
- * Pipeline: rate limit → configured? → shape validation → signature check
+ * Pipeline: configured? → verified Netlify IP proof → rate limit → shape validation → signature check
  * → user lookup → idempotent ledger insert → acknowledge.
  * FAILS CLOSED: unverified or malformed callbacks never create rewards.
  *
@@ -35,14 +36,18 @@ const querySchema = z.object({
   ip_click: z.string().optional(),
 });
 
-const ok = () => new NextResponse("1", { status: 200, headers: { "content-type": "text/plain" } });
-const fail = (status: number) => new NextResponse("0", { status, headers: { "content-type": "text/plain" } });
+const ok = () => new NextResponse("1", { status: 200, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
+const fail = (status: number) => new NextResponse("0", { status, headers: { "content-type": "text/plain", "cache-control": "no-store" } });
 
 export async function GET(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!rateLimit(`cpx:${ip}`, 60, 60_000)) return fail(429);
-
   if (!isCpxConfigured()) return fail(503);
+
+  const secret = process.env.CPX_EDGE_PROOF_SECRET?.trim() || process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const ip = await verifyCpxSourceProof(req, secret);
+  // Without a proof minted for this query by the trusted Netlify edge,
+  // no DB or reward processing may run, even on a direct origin route.
+  if (!ip) return fail(403);
+  if (!rateLimit(`cpx:${ip}`, 60, 60_000)) return fail(429);
 
   const url = new URL(req.url);
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams.entries()));
