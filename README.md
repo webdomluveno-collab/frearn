@@ -172,7 +172,7 @@ server-to-server postbacks that credit the immutable ledger exactly once.
 - Authenticated user opens **Earn → Surveys** → personal SurveyWall URL is minted
   **server-side** for that user's stable auth UUID (`ext_user_id`).
 - CPX calls `GET /api/providers/cpx/postback` on completion.
-- The endpoint validates shape + signature, stores a `provider_events` row,
+- The endpoint requires the approved CPX connection IP, validates shape + signature, stores a `provider_events` row,
   inserts one `survey_reward` ledger row (integer cents), and the user's
   available balance updates (derived, never a mutable float).
 - A later `status=2` postback creates an immutable `reversal` row linked to the
@@ -186,6 +186,7 @@ server-to-server postbacks that credit the immutable ledger exactly once.
 | `CPX_APP_SECURE_HASH` | From CPX dashboard: app/panel → secure hash. **Secret.** |
 | `CPX_POSTBACK_SECRET` | Optional; when empty, `CPX_APP_SECURE_HASH` is used (CPX uses one secret for both purposes). |
 | `CPX_POSTBACK_ENABLED` | Must be exactly `true`, otherwise postbacks are rejected (fail closed). |
+| `CPX_EDGE_PROOF_SECRET` | Optional private internal proof key (Functions scope); falls back to the existing server-only service role key, never the CPX secret. |
 | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Required for auth + DB. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Required by the postback endpoint (server-only). |
 | `ADMIN_EMAILS` | Comma-separated admin login emails (admin dashboard + `/admin` gate). |
@@ -220,6 +221,8 @@ https://freearn.online/api/providers/cpx/postback?status={status}&trans_id={tran
 
 Expert postbacks intentionally **not** configured yet: Screen Out, Bonus/Rating,
 Event Canceled.
+
+CPX callbacks must come from 157.90.97.92 or 2a01:4f8:d0a:30ff::2. The Netlify edge gate uses platform-provided connection IP and issues a short-lived internal HMAC bound to the callback. The origin requires that proof before accessing the ledger, and checks CPX's own hash separately. Ordinary client IP headers are not trusted. Do not remove the origin proof check or configure caching for this route.
 
 Success responses return plain-text `1` (HTTP 200); rejections return `0` with
 4xx/5xx. Signature = `MD5("{trans_id}-{postback_secret}")` per the CPX dashboard
