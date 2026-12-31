@@ -1,3 +1,4 @@
+import { providerAgeDenial } from "@/lib/auth/age-server";
 import { NextResponse } from "next/server";
 import { getSessionUser, isAdminEmail } from "@/lib/auth/server";
 import { buildOfferwallggPreviewUrl, buildOfferwallggSignedUserUrl, isOfferwallggPreviewEnabled } from "@/lib/providers/offerwallgg/server";
@@ -10,6 +11,8 @@ export async function GET(request: Request) {
   const openingDirectly = new URL(request.url).searchParams.get("open") === "1";
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+  const ageDenial = await providerAgeDenial(user);
+  if (ageDenial) return ageDenial;
   if (isOfferwallggLiveEnabled()) {
     try {
       // Sign on the user's actual click, not when the dashboard was opened.

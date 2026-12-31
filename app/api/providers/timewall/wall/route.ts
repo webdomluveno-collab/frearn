@@ -1,3 +1,4 @@
+import { providerAgeDenial } from "@/lib/auth/age-server";
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/server";
 import { buildTimewallWallUrl, isTimewallWallAvailable } from "@/lib/providers/timewall/wall";
@@ -13,6 +14,8 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   }
+  const ageDenial = await providerAgeDenial(user);
+  if (ageDenial) return ageDenial;
   if (!isTimewallWallAvailable()) {
     return NextResponse.json({ error: "wall_unavailable" }, { status: 503 });
   }

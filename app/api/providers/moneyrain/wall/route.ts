@@ -1,3 +1,4 @@
+import { providerAgeDenial } from "@/lib/auth/age-server";
 import { getSessionUser, getSupabaseAdmin } from "@/lib/auth/server";
 import { moneyRainWallConfig } from "@/lib/providers/moneyrain/server";
 import { makeMoneyRainWall, moneyRainToken } from "@/lib/providers/moneyrain/transport";
@@ -8,6 +9,8 @@ export async function GET(req: Request) {
   const safe = {"cache-control":"private, no-store","referrer-policy":"no-referrer"};
   const user = await getSessionUser();
   if (!user) return new Response("Sign in to open MoneyRain.",{status:401,headers:safe});
+  const ageDenial = await providerAgeDenial(user);
+  if (ageDenial) return ageDenial;
   const config = moneyRainWallConfig(new URL(req.url).hostname);
   if (!config) return new Response("MoneyRain is not available.",{status:404,headers:safe});
   try {

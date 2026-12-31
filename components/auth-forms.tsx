@@ -14,6 +14,8 @@ import { centsToUsd } from "@/lib/money";
 import { getSupabaseBrowser, isSupabaseConfigured } from "@/lib/auth/client";
 import { siteConfig } from "@/config/site";
 import { COUNTRIES, isValidCountryCode, normalizeCountryCode } from "@/lib/countries";
+import { AuthCaptcha, useAuthCaptcha } from "./auth-captcha";
+import { AGE_CONFIRMATION_LABEL } from "@/lib/auth/age-policy";
 
 function AuthShell({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
   return (
@@ -134,15 +136,17 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const captcha = useAuthCaptcha();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!configured) return;
+    if (!captcha.ready) { setError("Please complete the security check."); return; }
     setError(null);
     setLoading(true);
     try {
       const supabase = getSupabaseBrowser();
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email: email.trim(), password, options: { captchaToken: captcha.token ?? undefined } });
       if (signInError) {
         setError(signInError.message);
         return;
@@ -153,6 +157,7 @@ export function LoginForm() {
       setError(err instanceof Error ? err.message : "Sign-in failed. Please try again.");
     } finally {
       setLoading(false);
+      captcha.reset();
     }
   }
 
@@ -182,8 +187,9 @@ export function LoginForm() {
           autoComplete="current-password"
           forgotLink
         />
+        <AuthCaptcha onToken={captcha.setToken} attempt={captcha.attempt} />
         <FormError message={error} />
-        <Button type="submit" className="full-width" disabled={loading || !configured} aria-busy={loading}>
+        <Button type="submit" className="full-width" disabled={loading || !configured || !captcha.ready} aria-busy={loading}>
           {loading ? "Signing in…" : "Log in"}
         </Button>
       </form>
@@ -202,12 +208,16 @@ export function RegisterForm() {
   const [country, setCountry] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const captcha = useAuthCaptcha();
   const [checkEmail, setCheckEmail] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!configured) return;
+    if (!captcha.ready) { setError("Please complete the security check."); return; }
     setError(null);
+    if (!ageConfirmed) { setError("Please confirm that you meet the age requirement."); return; }
     // Country must be a 2-letter ISO code (char(2) column) — never a full name.
     const countryCode = normalizeCountryCode(country);
     if (!isValidCountryCode(countryCode)) {
@@ -221,7 +231,8 @@ export function RegisterForm() {
         email: email.trim(),
         password,
         options: {
-          data: { country: countryCode },
+          data: { country: countryCode, age_confirmed_18_plus: true },
+          captchaToken: captcha.token ?? undefined,
           emailRedirectTo: `${siteConfig.url}/auth/callback?next=/dashboard`,
         },
       });
@@ -240,6 +251,7 @@ export function RegisterForm() {
       setError(err instanceof Error ? err.message : "Registration failed. Please try again.");
     } finally {
       setLoading(false);
+      captcha.reset();
     }
   }
 
@@ -312,8 +324,13 @@ export function RegisterForm() {
           <input type="checkbox" required /> I accept the <Link href="/terms">Terms</Link> and{" "}
           <Link href="/privacy">Privacy Policy</Link>.
         </label>
+        <label className="terms-row">
+          <input type="checkbox" required checked={ageConfirmed} onChange={(e) => setAgeConfirmed(e.target.checked)} />
+          {AGE_CONFIRMATION_LABEL}
+        </label>
+        <AuthCaptcha onToken={captcha.setToken} attempt={captcha.attempt} />
         <FormError message={error} />
-        <Button type="submit" className="full-width" disabled={loading || !configured} aria-busy={loading}>
+        <Button type="submit" className="full-width" disabled={loading || !configured || !captcha.ready || !ageConfirmed} aria-busy={loading}>
           {loading ? "Creating…" : "Create account"}
         </Button>
       </form>
@@ -330,16 +347,19 @@ export function ForgotForm() {
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [loading, setLoading] = useState(false);
+  const captcha = useAuthCaptcha();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!configured) return;
+    if (!captcha.ready) { setError("Please complete the security check."); return; }
     setError(null);
     setLoading(true);
     try {
       const supabase = getSupabaseBrowser();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: `${siteConfig.url}/auth/callback?next=/reset-password`,
+        captchaToken: captcha.token ?? undefined,
       });
       if (resetError) {
         setError(resetError.message);
@@ -350,6 +370,7 @@ export function ForgotForm() {
       setError(err instanceof Error ? err.message : "Request failed. Please try again.");
     } finally {
       setLoading(false);
+      captcha.reset();
     }
   }
 
@@ -383,8 +404,9 @@ export function ForgotForm() {
               aria-describedby="auth-error"
             />
           </div>
-          <FormError message={error} />
-          <Button type="submit" className="full-width" disabled={loading || !configured} aria-busy={loading}>
+          <AuthCaptcha onToken={captcha.setToken} attempt={captcha.attempt} />
+        <FormError message={error} />
+          <Button type="submit" className="full-width" disabled={loading || !configured || !captcha.ready} aria-busy={loading}>
             {loading ? "Sending…" : "Send reset link"}
           </Button>
         </form>

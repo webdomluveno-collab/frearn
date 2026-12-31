@@ -676,3 +676,42 @@ Native network identities are explicit in method labels and destination hints. V
 Address format references: [Conflux Core Space](https://doc.confluxnetwork.org/docs/core/core-space-basics/addresses/), [Ravencoin mainnet parameters](https://github.com/RavenProject/Ravencoin/blob/master/src/chainparams.cpp), [0G mainnet](https://docs.0g.ai/developer-hub/mainnet/mainnet-overview), [IoTeX address formats](https://docs.iotex.io/blockchain/build/reference-docs/native-iotex-development/address-conversion), [Nano address format](https://docs.nano.org/integration-guides/the-basics/).
 
 Skrill operator estimate supplied for this project: approximately CZK 12.55 for amounts up to about USD 50. This is **not** an authoritative tariff or customer-facing net quote. Check the actual fee in Skrill before each manual payment; fees/account conditions and currency conversion can affect it. Reference: [Skrill fees](https://www.skrill.com/cz/siteinformation/fees/).
+
+### Age eligibility and hCaptcha (staged release)
+
+This change records a self-declared 18+ and legal-age confirmation, **not**
+independent age verification. The existing email verification flow stays in
+place. The new table stores account ID, policy version, confirmation time and
+source only. No DOB or identity document is collected. Old accounts are not
+backfilled. Once enabled, the server denies all new provider URL launches until
+the account has confirmed. Already issued third-party URLs may not be revocable
+by Freearn. Wallet access, withdrawal requests, existing credits, and callback
+processing are unchanged.
+
+Deployment order (one coordinated production code deploy, no test credits):
+
+1. Review the small additive migration
+   `database/migrations/20261231131500_member_age_attestations.sql` and apply it
+   to the intended project. Verify the table and trigger, grants, RLS, and
+   no mutation of historical accounts before enabling the age gate.
+2. Create a free hCaptcha Basic sitekey for freearn.online, without
+   changing DNS or moving hosting. Copy the public site key into the
+   Netlify build environment `NEXT_PUBLIC_HCAPTCHA_SITE_KEY`. The secret
+   goes only into Supabase Auth's CAPTCHA configuration and never into
+   repo, public env, logs, or client. Configure `AGE_CONFIRMATION_REQUIRED=true`
+   in the production runtime only after the migration is verified.
+3. Deploy the reviewed code. First validate register/login/password reset
+   forms render the widget and generate tokens. Use hCaptcha official test
+   credentials only in isolated dev/staging; never production. Confirm
+   existing member account can access its wallet while the Earn page is gated.
+4. Only after the new auth forms are deployed and verified, enable hCaptcha
+   CAPTCHA in Supabase Auth > Bot and Abuse Protection using the matching
+   production secret. Verify direct auth rejects an absent/invalid token and
+   one legitimate account can log in, no live rewards or withdrawals. Confirm
+   sign-up email verification and reset flow remain usable. If genuine sign-in
+   is blocked, immediately turn off the Supabase CAPTCHA toggle; do not weaken
+   provider callback authentication. Do not describe CAPTCHA or age checks in
+   the provider audit as live until both are verified.
+5. Update the CPX form and registration screenshot with the exact deployed
+   behavior (age self-declaration, not identity verification), and give Filip
+   the updated file to send himself. No automatic external submission.

@@ -12,13 +12,13 @@ vi.mock("@/lib/auth/client",()=>({isSupabaseConfigured:()=>mocks.configured,getS
 beforeEach(()=>{cleanup();vi.clearAllMocks();mocks.configured=true;});
 function input(label:string,value:string){fireEvent.change(screen.getByLabelText(label,{exact:true}),{target:{value}});}
 function submit(button:string){fireEvent.submit(screen.getByRole("button",{name:button}).closest("form")!);}
-function registration(){render(<RegisterForm/>);input("Email address","new@example.com");input("Password","validpassword");fireEvent.change(screen.getByLabelText("Country"),{target:{value:"CZ"}});fireEvent.click(screen.getByRole("checkbox"));}
+function registration(){render(<RegisterForm/>);input("Email address","new@example.com");input("Password","validpassword");fireEvent.change(screen.getByLabelText("Country"),{target:{value:"CZ"}});fireEvent.click(screen.getByRole("checkbox",{name:/I accept/}));fireEvent.click(screen.getByRole("checkbox",{name:/at least 18/}));}
 describe("production auth handlers after visual integration",()=>{
   it("login calls Supabase and redirects/refetches the real dashboard",async()=>{
     mocks.signInWithPassword.mockResolvedValue({error:null});render(<LoginForm/>);
     input("Email address","one@example.com");input("Password","validpassword");submit("Log in");
     await waitFor(()=>expect(mocks.push).toHaveBeenCalledWith("/dashboard"));
-    expect(mocks.signInWithPassword).toHaveBeenCalledWith({email:"one@example.com",password:"validpassword"});
+    expect(mocks.signInWithPassword).toHaveBeenCalledWith({email:"one@example.com",password:"validpassword",options:{captchaToken:undefined}});
     expect(mocks.refresh).toHaveBeenCalled();
   });
   it("auth errors show an alert without a success redirect",async()=>{
@@ -40,7 +40,7 @@ describe("production auth handlers after visual integration",()=>{
   it("registration sends ISO country and shows confirmation when session is absent",async()=>{
     mocks.signUp.mockResolvedValue({data:{session:null},error:null});registration();submit("Create account");
     expect(await screen.findByRole("heading",{name:"Check your email"})).toBeVisible();
-    expect(mocks.signUp).toHaveBeenCalledWith(expect.objectContaining({options:expect.objectContaining({data:{country:"CZ"}})}));
+    expect(mocks.signUp).toHaveBeenCalledWith(expect.objectContaining({options:expect.objectContaining({data:{country:"CZ",age_confirmed_18_plus:true}})}));
     expect(mocks.push).not.toHaveBeenCalled();
   });
   it("registration with a real SDK session goes to dashboard",async()=>{
@@ -48,7 +48,7 @@ describe("production auth handlers after visual integration",()=>{
     await waitFor(()=>expect(mocks.push).toHaveBeenCalledWith("/dashboard"));
   });
   it("registration retains native country, password and terms validation",()=>{
-    render(<RegisterForm/>);expect(screen.getByRole("checkbox")).toBeRequired();
+    render(<RegisterForm/>);expect(screen.getByRole("checkbox",{name:/I accept/})).toBeRequired();expect(screen.getByRole("checkbox",{name:/at least 18/})).toBeRequired();
     expect(screen.getByLabelText("Country")).toBeRequired();
     expect(screen.getByLabelText("Password",{exact:true})).toHaveAttribute("minlength","8");
     expect(screen.getByRole("button",{name:"Create account"}).closest("form")).not.toHaveAttribute("novalidate");
