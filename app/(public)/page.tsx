@@ -215,7 +215,9 @@ export default function HomePage() {
             </span>
           </div>
         </section>
-        <RewardsMarketing />
+        <div className={`${styles.homeRewards} ${styles.container}`}>
+          <RewardsMarketing />
+        </div>
         <section id="discover" className={`${styles.retainedFeatures} ${styles.container}`} aria-labelledby="discover-title">
           <span className={styles.eyebrow}>EXPLORE YOUR POSSIBILITIES</span>
           <h2 id="discover-title">Find your <span>next thing.</span></h2>
