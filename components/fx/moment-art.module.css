@@ -322,3 +322,97 @@
     font-size: 7px;
   }
 }
+
+
+/* Homepage-only treatment; compact auth artwork retains its original palette. */
+.art:not(.compact) .orbit,
+.art:not(.compact) .orbitTwo {
+  border-color: rgba(211, 251, 107, 0.34);
+}
+
+.art:not(.compact) .spark,
+.art:not(.compact) .dots {
+  color: #d3fb6b;
+}
+
+.art:not(.compact) .ticket {
+  color: #10211d;
+  background: #d3fb6b;
+  border-radius: 5px;
+  box-shadow: 0 10px 0 #668b3a, 0 24px 60px rgba(0, 0, 0, 0.2);
+}
+
+.art:not(.compact) .ticketLines i {
+  background: rgba(16, 33, 29, 0.2);
+}
+
+.art:not(.compact) .coin {
+  color: #d3fb6b;
+  background: #17362b;
+  border-color: rgba(211, 251, 107, 0.8);
+  box-shadow: 5px 8px 0 #0b1513, 0 18px 48px rgba(0, 0, 0, 0.3);
+}
+
+.art:not(.compact) .coin::before {
+  border-color: rgba(211, 251, 107, 0.42);
+}
+
+.art:not(.compact) .coin svg {
+  color: #d3fb6b;
+}
+
+.art:not(.compact) .phone {
+  color: #10211d;
+  background: #eff3e8;
+  border-color: #d3fb6b;
+  box-shadow: 8px 9px 0 #183429, 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.art:not(.compact) .method {
+  color: #f0f3e9;
+  background: #14251f;
+  border-color: rgba(211, 251, 107, 0.56);
+  box-shadow: 0 8px 0 #08100e, 0 16px 36px rgba(0, 0, 0, 0.28);
+}
+
+.art:not(.compact) .method b,
+.art:not(.compact) .method svg {
+  color: #d3fb6b;
+}
+
+.art:not(.compact) .caption {
+  color: #c4d2c5;
+}
+
+.art:not(.compact) > .ticket {
+  animation: ticket-drift 6s ease-in-out infinite;
+}
+
+.art:not(.compact) > .coin {
+  animation: coin-drift 5.5s ease-in-out infinite 350ms;
+}
+
+.art:not(.compact) > .phone {
+  animation: phone-drift 6.5s ease-in-out infinite 700ms;
+}
+
+:global([data-paused='true']) .art:not(.compact) > .ticket,
+:global([data-paused='true']) .art:not(.compact) > .coin,
+:global([data-paused='true']) .art:not(.compact) > .phone {
+  animation-play-state: paused;
+}
+
+@keyframes ticket-drift {
+  0%, 100% { transform: rotate(-9deg) translateY(0); }
+  50% { transform: rotate(-7deg) translateY(-8px); }
+}
+
+@keyframes coin-drift {
+  0%, 100% { transform: rotate(-11deg) translateY(0); }
+  50% { transform: rotate(-7deg) translateY(-10px); }
+}
+
+@keyframes phone-drift {
+  0%, 100% { transform: rotate(10deg) translateY(0); }
+  50% { transform: rotate(7deg) translateY(-7px); }
+}
