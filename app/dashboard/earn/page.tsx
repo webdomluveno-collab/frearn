@@ -7,6 +7,8 @@ import { SectionHeading } from "@/components/fx/primitives";
 import { getSurveyWall } from "@/lib/providers";
 import { isMockAllowed } from "@/lib/providers/mock";
 import { getSessionUser, isAdminEmail } from "@/lib/auth/server";
+import { ageEligibility } from "@/lib/auth/age-server";
+import { AgeConfirmation } from "@/components/age-confirmation";
 import { isOfferwallggPreviewEnabled } from "@/lib/providers/offerwallgg/server";
 import { isOfferwallggLiveEnabled } from "@/lib/providers/offerwallgg/financial";
 import { isTheoremreachWallEnabledForUser } from "@/lib/providers/theoremreach/server";
@@ -22,6 +24,9 @@ import { isTheoremreachWallEnabledForUser } from "@/lib/providers/theoremreach/s
 export default async function EarnPage() {
   const cpxLive = getSurveyWall("cpx")?.isConfigured() ?? false;
   const user = await getSessionUser();
+  const eligibility = await ageEligibility(user);
+  if (eligibility === "confirmation_required") return <AgeConfirmation />;
+  if (eligibility === "unavailable") return <div className="notice" role="alert">We could not check earning eligibility. Please refresh and try again. Your wallet remains available.</div>;
   const theoremreachLive = isTheoremreachWallEnabledForUser(user?.id ?? null);
   const offerwallggLive = isOfferwallggLiveEnabled();
   const offerwallggPreview = !offerwallggLive && isAdminEmail(user?.email) && isOfferwallggPreviewEnabled();

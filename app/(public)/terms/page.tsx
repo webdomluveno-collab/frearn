@@ -10,7 +10,7 @@ export const metadata: Metadata = baseMetadata({ title: "Terms of Service" });
 
 export default function TermsPage() {
   const sections = [
-    ["Eligibility", "You must be of legal age in your country and able to form a binding agreement."],
+    ["Eligibility", "You must be at least 18 years old, of legal age in your country, and able to form a binding agreement to access new earning opportunities. Existing balances and withdrawal requests remain accessible without this declaration."],
     ["One account per person", "Only one account per individual. Duplicate accounts may be suspended."],
     ["Truthful information", "Provide accurate profile and account information. False data may void rewards."],
     ["Prohibited fraud / automation", "No bots, scripts, falsified completions, or manipulation of tracking. Violations lead to suspension and reversals."],

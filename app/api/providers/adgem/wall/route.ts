@@ -1,3 +1,4 @@
+import { providerAgeDenial } from "@/lib/auth/age-server";
 import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/server";
 import { buildAdgemWallUrl } from "@/lib/providers/adgem/wall";
@@ -16,6 +17,8 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
   }
+  const ageDenial = await providerAgeDenial(user);
+  if (ageDenial) return ageDenial;
   try {
     const url = buildAdgemWallUrl({ playerId: user.id });
     return NextResponse.json({ url }, { headers: { "Cache-Control": "private, no-store" } });

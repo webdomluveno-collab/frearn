@@ -24,9 +24,9 @@ export default function PrivacyPage() {
         <div className="surface">
           <section><h2>1. Information we collect</h2>
             <ul>
-              <li><strong>Account information:</strong> email address, password (hashed), country, preferences.</li>
+              <li><strong>Account information:</strong> email address, password (hashed), country, preferences, and the date and version of your self-declared age eligibility confirmation. We do not request birth dates or identity documents for that declaration.</li>
               <li><strong>Profile / demographic information:</strong> e.g. age range, gender (including prefer-not-to-say), employment, education, household size — only what is needed for opportunity matching.</li>
-              <li><strong>Device / security information:</strong> IP-derived country, login history, basic abuse-prevention signals.</li>
+              <li><strong>Device / security information:</strong> IP-derived country, login history, basic abuse-prevention signals. Our authentication forms may use hCaptcha for bot protection; verification tokens are checked by our authentication service.</li>
               <li><strong>Survey / task interaction information:</strong> opportunities viewed, started, completed, and provider event references.</li>
               <li><strong>Payment / withdrawal information:</strong> requested amounts, methods, destinations, and payout status.</li>
             </ul>

@@ -1,4 +1,5 @@
 import { getSessionUser, getSupabaseAdmin } from "@/lib/auth/server";
+import { ageEligibility } from "@/lib/auth/age-server";
 import { oiiiConfig, oiiiUuid, oiiiWallUrl } from "@/lib/providers/oiii/transport";
 
 import { oiiiLimitedAccessReady } from "@/lib/providers/oiii/server";
@@ -23,7 +24,7 @@ const unavailable = () => new Response("Not found", { status: 404, headers });
 
 // Keep the response identical for all denied callers; log only an internal reason code.
 const denied = (reason: "host" | "invitation" | "review-disabled" | "pilot-disabled" |
-  "provider-config" | "no-session" | "wrong-account") => {
+  "provider-config" | "no-session" | "wrong-account" | "age-ineligible") => {
   console.info("OIII_PILOT_DENIED", reason);
   return null;
 };
@@ -40,6 +41,7 @@ async function pilot(req: Request) {
   if (!settings || settings.scope !== "live") return denied("provider-config");
   const user = await getSessionUser();
   if (!user) return denied("no-session");
+  if (await ageEligibility(user) !== "allowed") return denied("age-ineligible");
   if (individual && user.id === invited) return { user, settings, limited: false };
   if (!limited) return denied("wrong-account");
   return { user, settings, limited: true };
