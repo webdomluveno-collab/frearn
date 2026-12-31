@@ -1,0 +1,205 @@
+.terminal {
+  --signal: #f04e40;
+  position: relative;
+  width: min(100%, 590px);
+  margin-inline: auto;
+  overflow: hidden;
+  color: #f4f1e9;
+  background: #10100f;
+  border: 1px solid rgba(240, 78, 64, 0.6);
+  box-shadow: 0 34px 100px rgba(0, 0, 0, 0.48), 0 0 70px rgba(240, 78, 64, 0.1);
+  transform: perspective(1200px) rotateY(-5deg) rotateX(1deg);
+  isolation: isolate;
+}
+
+.terminal::before,
+.terminal::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.terminal::before {
+  inset: 0;
+  opacity: 0.18;
+  background-image: linear-gradient(rgba(244, 241, 233, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(244, 241, 233, 0.11) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: linear-gradient(145deg, black, transparent 72%);
+}
+
+.terminal::after {
+  top: -25%;
+  right: -25%;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(240, 78, 64, 0.2), transparent 68%);
+}
+
+.topbar,
+.terminalIntro,
+.panelMeta,
+.panelBottom,
+.terminalFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.topbar {
+  min-height: 48px;
+  padding: 0 18px;
+  border-bottom: 1px solid rgba(244, 241, 233, 0.12);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.windowDots { display: flex; gap: 5px; }
+.windowDots i { width: 6px; height: 6px; background: rgba(244, 241, 233, 0.28); border-radius: 50%; }
+.windowDots i:first-child { background: var(--signal); }
+
+.productName,
+.previewLabel,
+.terminalIntro,
+.activityTabs button > span,
+.panelMeta,
+.panelBottom,
+.terminalFooter {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.productName { color: #aaa9a1; }
+.previewLabel { display: flex; align-items: center; gap: 8px; color: #e7e5dc; }
+
+.previewLabel i,
+.panelBottom i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 14px rgba(240, 78, 64, 0.85);
+}
+
+.terminalBody { padding: clamp(18px, 3.2vw, 30px); }
+.terminalIntro { padding-bottom: 14px; color: #999991; }
+.terminalIntro b { color: var(--signal); }
+
+.activityTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid rgba(244, 241, 233, 0.15);
+}
+
+.activityTabs button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 10px 8px;
+  color: #a7a69e;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  text-align: left;
+  font-size: clamp(10px, 1.2vw, 12px);
+  font-weight: 650;
+  transition: color 180ms, border-color 180ms, background 180ms;
+}
+
+.activityTabs button > span { color: #77766f; }
+.activityTabs button > b { margin-left: auto; color: #77766f; font-size: 16px; }
+
+.activityTabs button:hover,
+.activityTabs button[aria-pressed='true'] {
+  color: #f4f1e9;
+  background: linear-gradient(0deg, rgba(240, 78, 64, 0.1), transparent 78%);
+  border-bottom-color: var(--signal);
+}
+
+.activityTabs button[aria-pressed='true'] > span,
+.activityTabs button[aria-pressed='true'] > b { color: var(--signal); }
+
+.activityTabs button:focus-visible { outline: 2px solid var(--signal); outline-offset: -3px; }
+
+.activityPanel {
+  min-height: 235px;
+  padding: clamp(22px, 4vw, 38px) 2px 18px;
+  animation: panel-arrive 260ms ease both;
+}
+
+.panelMeta { color: var(--signal); }
+.panelMeta .index { color: #75756e; }
+
+.terminal .activityPanel h2 {
+  max-width: 440px;
+  margin: 20px 0 12px;
+  color: #f4f1e9;
+  font-size: clamp(27px, 4vw, 44px);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.07em;
+  text-transform: none;
+}
+
+.activityPanel p { max-width: 410px; color: #aaa9a1; font-size: 12px; line-height: 1.7; }
+
+.panelBottom {
+  margin-top: 25px;
+  padding-top: 14px;
+  color: #b7b6ac;
+  border-top: 1px solid rgba(244, 241, 233, 0.13);
+}
+
+.panelBottom > span:first-child { display: flex; align-items: center; gap: 8px; }
+.panelBottom > span:last-child { color: var(--signal); font-size: 18px; }
+
+.terminalFooter {
+  padding-top: 14px;
+  color: #77766f;
+  border-top: 1px solid rgba(244, 241, 233, 0.1);
+  font-size: 8px;
+}
+
+.scanline {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(240, 78, 64, 0.7), transparent);
+  box-shadow: 0 0 14px rgba(240, 78, 64, 0.6);
+  animation: scan 7s linear infinite;
+}
+
+@keyframes panel-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scan {
+  from { transform: translateY(0); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 0.7; }
+  to { transform: translateY(480px); opacity: 0; }
+}
+
+@media (max-width: 650px) {
+  .terminal { transform: none; }
+  .topbar { padding-inline: 12px; }
+  .productName { display: none; }
+  .activityTabs button { flex-wrap: wrap; gap: 4px 7px; }
+  .activityTabs button > b { display: none; }
+  .activityPanel { min-height: 250px; }
+  .terminalFooter { align-items: flex-start; font-size: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal *,
+  .terminal::before,
+  .terminal::after { animation: none !important; transition: none !important; }
+}
