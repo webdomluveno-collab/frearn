@@ -32,10 +32,10 @@ describe("EarnProviderTabs", () => {
   it("hides the empty AdGem tab, defaults to Surveys, and retains TimeWall for users", () => {
     mockFetch();
     render(<EarnProviderTabs cpxLive />);
-    expect(screen.getByRole("tab", { name: "Surveys" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "CPX Research" })).toHaveAttribute("aria-selected", "true");
     expect(screen.queryByRole("tab", { name: "Offers & Games" })).not.toBeInTheDocument();
     expect(screen.queryByText(/AdGem/)).not.toBeInTheDocument();
-    expect(screen.getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Surveys", "TimeWall"]);
+    expect(screen.getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["CPX Research", "TimeWall", "All opportunities"]);
   });
 
   it("mounts only the selected provider wall", async () => {
@@ -59,7 +59,7 @@ describe("EarnProviderTabs", () => {
   it("supports keyboard navigation between remaining providers", async () => {
     mockFetch();
     render(<EarnProviderTabs cpxLive />);
-    const surveys = screen.getByRole("tab", { name: "Surveys" });
+    const surveys = screen.getByRole("tab", { name: "CPX Research" });
     surveys.focus();
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(await screen.findByRole("link", { name: /Open TimeWall/i })).toBeInTheDocument();

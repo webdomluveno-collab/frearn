@@ -16,6 +16,7 @@ export default function TermsPage() {
     ["Prohibited fraud / automation", "No bots, scripts, falsified completions, or manipulation of tracking. Violations lead to suspension and reversals."],
     ["VPN / proxy abuse", "Misrepresenting your location (e.g. via VPN/proxy) to access unavailable opportunities is prohibited."],
     ["Rewards", "Rewards are promotional credits, not wages. Amounts, availability, and qualification vary. Starting a survey does not guarantee completion or reward."],
+    ["Planned referral program", "The financial referral program is not active and no referral earnings are due. If activated after approval, only eligible net settled earnings of one genuinely new referred member may count toward a $0.50 reward per completed $10 milestone, once confirmed and reviewed. No bonuses for registrations alone, self-referrals, duplicate accounts, purchased signups, spam, or multi-level referrals. Reversals reduce qualifying earnings. The full provider eligibility and settlement terms must be published before activation."],
     ["Reversals / chargebacks", "Rewards may be reversed for fraud, provider clawbacks, duplicate crediting, or invalid completions."],
     ["Withdrawals", `Withdrawal minimums depend on the method: ${centsToUsd(PAYOUT_RULES.revolut.minimumCents)} for Revolut and native ${NATIVE_CRYPTO_NAMES}; ${centsToUsd(PAYOUT_RULES.sol.minimumCents)} for Litecoin, SOL, USDC on Solana or USDC on BNB Smart Chain (BEP20). Skrill requests require ${centsToUsd(PAYOUT_RULES.skrill.minimumCents)} before fees: the requested amount is reserved/debited once, and the actual transfer fee is deducted from payout. No fixed net amount is quoted. New PayPal requests are disabled; historical withdrawals remain accessible. Card payouts are coming soon. Withdrawals require manual review. Methods vary by country. Requested funds are reserved immediately and returned if a request is rejected. One active withdrawal request per account is allowed at a time.`],
     ["Account suspension", "We may suspend accounts for violations, abuse, or risk, with transaction history retained for review."],
@@ -30,7 +31,7 @@ export default function TermsPage() {
         <SectionHeading
           eyebrow="THE FINE PRINT, PLAINLY"
           title="Terms of Service"
-          description="Last updated: 2026-01-01 · Placeholder — pending legal review."
+          description="Last updated: 2027-01-02 · Placeholder — pending legal review."
         />
         <div className="surface">
           {sections.map(([t, b]) => (

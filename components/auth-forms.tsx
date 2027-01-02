@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/fx/primitives";
 import { Brand } from "@/components/fx/brand";
 import { Icon } from "@/components/fx/icon";
-import Image from "next/image";
+import { TallyMark } from "@/components/fx/tally";
 import { ThemeControl } from "@/components/theme-controls";
 import styles from "./auth-forms.module.css";
 import { NATIVE_CRYPTO_NAMES, PAYOUT_RULES } from "@/lib/withdrawals";
@@ -17,7 +17,13 @@ import { COUNTRIES, isValidCountryCode, normalizeCountryCode } from "@/lib/count
 import { AuthCaptcha, useAuthCaptcha } from "./auth-captcha";
 import { AGE_CONFIRMATION_LABEL } from "@/lib/auth/age-policy";
 
-function AuthShell({ title, sub, children }: { title: string; sub: string; children: ReactNode }) {
+function AuthShell({ title, sub, mode, registerHref = "/register", children }: {
+  title: string;
+  sub: string;
+  mode?: "login" | "register";
+  registerHref?: string;
+  children: ReactNode;
+}) {
   return (
     <div className={`auth-page ${styles.auth}`}>
       <a className="skip-link" href="#auth-main">
@@ -26,15 +32,20 @@ function AuthShell({ title, sub, children }: { title: string; sub: string; child
       <aside className="auth-brand-panel">
         <Brand />
         <div className="auth-brand-story">
-          <span className="eyebrow">GOOD THINGS START WITH A LITTLE CURIOSITY.</span>
-          <h2>YOUR TIME.<br /><span>YOUR NEXT<br/>GOOD THING.</span></h2>
-          <p>Discover surveys and offers. Choose what fits your day.</p>
+          <span className="eyebrow">FREEARN / YOUR TIME COUNTS</span>
+          <h2>YOUR TIME.<br />YOUR NEXT<br /><span>MOVE.</span></h2>
+          <p>Share your opinion. Discover offers. Make your free time count, at your own pace.</p>
+          <ul className={styles.perks} aria-label="Joining Freearn">
+            <li>Free to join</li>
+            <li>No deposits</li>
+            <li>18+</li>
+          </ul>
           <div className={styles.benefits}>
             <span><Icon name="wallet" size={17} />Cash out from just {centsToUsd(PAYOUT_RULES.revolut.minimumCents)} with Revolut.</span>
             <span><Icon name="check" size={17} />Native crypto from {centsToUsd(PAYOUT_RULES.cfx.minimumCents)}: {NATIVE_CRYPTO_NAMES}</span>
             <small>Manual review comes first. Payout timing can vary.</small>
           </div>
-          <div className="auth-world"><Image src="/brand/discovery-world-small.webp" alt="An original world of games, surveys and discovery" width={620} height={620} sizes="(max-width: 750px) 0px, 42vw"/></div>
+          <div className={styles.pattern} aria-hidden="true"><TallyMark size={144} /></div>
         </div>
         <span className="auth-brand-footer">At your pace. On your terms.</span>
       </aside>
@@ -49,8 +60,15 @@ function AuthShell({ title, sub, children }: { title: string; sub: string; child
           </Link>
         </header>
         <div className="auth-form-container">
+          <span className={styles.accountLabel}>YOUR ACCOUNT</span>
           <h1>{title}</h1>
           <p className="auth-description">{sub}</p>
+          {mode && (
+            <nav className={styles.authTabs} aria-label="Account navigation">
+              <Link href="/login" aria-current={mode === "login" ? "page" : undefined}>Sign in</Link>
+              <Link href={registerHref} aria-current={mode === "register" ? "page" : undefined}>Create account</Link>
+            </nav>
+          )}
           {children}
         </div>
         <footer className="auth-footer">
@@ -162,7 +180,7 @@ export function LoginForm() {
   }
 
   return (
-    <AuthShell title="Welcome back." sub="Good to see you again. Pick up where you left off.">
+    <AuthShell title="Welcome back." sub="Pick up where you left off." mode="login">
       {!configured && <NotConfigured />}
       <form className="form-stack" onSubmit={submit}>
         <div className="field">
@@ -200,7 +218,7 @@ export function LoginForm() {
   );
 }
 
-export function RegisterForm() {
+export function RegisterForm({ referralCode = null }: { referralCode?: string | null } = {}) {
   const router = useRouter();
   const configured = isSupabaseConfigured();
   const [email, setEmail] = useState("");
@@ -231,7 +249,7 @@ export function RegisterForm() {
         email: email.trim(),
         password,
         options: {
-          data: { country: countryCode, age_confirmed_18_plus: true },
+          data: { country: countryCode, age_confirmed_18_plus: true, ...(referralCode ? { referral_code: referralCode } : {}) },
           captchaToken: captcha.token ?? undefined,
           emailRedirectTo: `${siteConfig.url}/auth/callback?next=/dashboard`,
         },
@@ -275,8 +293,9 @@ export function RegisterForm() {
   }
 
   return (
-    <AuthShell title="Make a little more of today." sub="Make a little more of the time you already have.">
+    <AuthShell title="Make it yours." sub="Create your free Freearn account." mode="register" registerHref={referralCode ? `/register?ref=${encodeURIComponent(referralCode)}` : "/register"}>
       {!configured && <NotConfigured />}
+      {referralCode && <p className="notice">Invitation link detected. If valid, your new account may be attributed to the inviter. This does not change your earnings.</p>}
       <form className="form-stack" onSubmit={submit}>
         <div className="field">
           <label htmlFor="r-email">Email address</label>
@@ -375,7 +394,7 @@ export function ForgotForm() {
   }
 
   return (
-    <AuthShell title="Let’s get you back in." sub="Enter your email and we’ll send a reset link.">
+    <AuthShell title="Reset your password." sub="Enter your email and we’ll send a reset link.">
       {!configured && <NotConfigured />}
       {done ? (
         <div className="auth-success">

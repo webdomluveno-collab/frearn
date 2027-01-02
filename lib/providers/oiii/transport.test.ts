@@ -12,9 +12,10 @@ const qa = "freearn-oiii-qa.netlify.app";
 const liveDb = "https://trdawtkflhcuyfrdgywy.supabase.co";
 const qaDb = "https://zcjucalejuuxgugwzcuw.supabase.co";
 const base = { OIII_POSTBACK_ENABLED: "true", OIII_WALL_KEY: "qa-fixture", OIII_POSTBACK_SECRET: secret, SUPABASE_SERVICE_ROLE_KEY: "local-fixture", OIII_QA_HOST: qa };
-const rpc = vi.hoisted(() => vi.fn());
-vi.mock("@supabase/supabase-js", () => ({createClient: () => ({rpc})}));
-afterEach(() => { vi.unstubAllEnvs(); rpc.mockReset(); });
+const rpcFetch = vi.hoisted(() => vi.fn());
+// The production receiver uses direct PostgREST fetch, not the SDK client.
+// Always stub fetch; these synthetic requests must never touch a real project.
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); rpcFetch.mockReset(); });
 
 function request(overrides: Partial<typeof fields> = {}, host = live, query = "", headers: Record<string,string> = {}) {
   return new Request("https://" + host + OIII_CALLBACK_PATH + query, {
@@ -46,24 +47,30 @@ it("pins the correct host and database, disabled by default", () => {
 });
 
 it("uses the trusted runtime IP, and official dashboard tests write nothing", async () => {
+  vi.stubGlobal("fetch", rpcFetch);
   for (const [k,v] of Object.entries({...base, NEXT_PUBLIC_SUPABASE_URL: qaDb})) vi.stubEnv(k,v);
   expect((await handle(request({debug:"1"}, qa, "", {"x-forwarded-for": OIII_SOURCE_IP}), {ip:"203.0.113.1"})).status).toBe(403);
   const test = await handle(request({debug:"1"}, qa), {ip:OIII_SOURCE_IP});
   expect([test.status, await test.text()]).toEqual([200, "ok"]);
   expect((await handle(request({}, qa), {ip:OIII_SOURCE_IP})).status).toBe(400);
-  expect(rpc).not.toHaveBeenCalled();
+  expect(rpcFetch).not.toHaveBeenCalled();
 });
 
 it("writes only to the review RPC; duplicate, reversal and retry responses are explicit", async () => {
   for (const [k,v] of Object.entries({...base, NEXT_PUBLIC_SUPABASE_URL: liveDb})) vi.stubEnv(k,v);
-  rpc.mockResolvedValueOnce({data:"pending",error:null})
-    .mockResolvedValueOnce({data:"duplicate",error:null})
-    .mockResolvedValueOnce({data:"reversal_pending",error:null})
-    .mockResolvedValueOnce({data:null,error:new Error("Unavailable")});
+  vi.stubGlobal("fetch", rpcFetch);
+  rpcFetch.mockResolvedValueOnce(Response.json("pending"))
+    .mockResolvedValueOnce(Response.json("duplicate"))
+    .mockResolvedValueOnce(Response.json("reversal_pending"))
+    .mockResolvedValueOnce(Response.json({code:"PGRST001"}, {status:503}));
   for (const status of ["1","1","2"]) {
     const reply = await handle(request({status}), {ip:OIII_SOURCE_IP});
     expect([reply.status, await reply.text()]).toEqual([200,"ok"]);
   }
-  expect(rpc).toHaveBeenLastCalledWith("record_oiii_review", expect.objectContaining({p_reversed:true}));
+  expect(rpcFetch).toHaveBeenCalledTimes(3);
+  const [endpoint, init] = rpcFetch.mock.lastCall!;
+  expect(String(endpoint)).toBe(liveDb + "/rest/v1/rpc/record_oiii_review");
+  expect(JSON.parse(init.body)).toEqual(expect.objectContaining({p_reversed:true}));
+  expect(init.method).toBe("POST");
   expect((await handle(request(), {ip:OIII_SOURCE_IP})).status).toBe(503);
 });

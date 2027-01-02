@@ -12,6 +12,8 @@ import { CommunitySection, PublicMobileMenu, TelegramLink } from '@/components/c
 import { ThemeControl } from '@/components/theme-controls';
 import { DiscoveryExplorer } from '@/components/homepage/discovery';
 import { ProductTour } from '@/components/homepage/product-tour';
+import { PayoutShowcase } from '@/components/homepage/payout-showcase';
+import { getPublicPayoutExamples } from '@/lib/db/payout-showcase';
 
 // The current campaign is evaluated at request time.
 export const dynamic = 'force-dynamic';
@@ -121,7 +123,8 @@ function JoinLink({
     </Link>
   );
 }
-export default function HomePage() {
+export default async function HomePage() {
+  const payoutExamples = await getPublicPayoutExamples();
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -218,6 +221,11 @@ export default function HomePage() {
         <div className={`${styles.homeRewards} ${styles.container}`}>
           <RewardsMarketing />
         </div>
+        {payoutExamples.length > 0 && (
+          <div className={styles.container}>
+            <PayoutShowcase amountsCents={payoutExamples} />
+          </div>
+        )}
         <section id="discover" className={`${styles.retainedFeatures} ${styles.container}`} aria-labelledby="discover-title">
           <span className={styles.eyebrow}>EXPLORE YOUR POSSIBILITIES</span>
           <h2 id="discover-title">Find your <span>next thing.</span></h2>
