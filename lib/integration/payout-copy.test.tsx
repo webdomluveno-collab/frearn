@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe,expect,it,vi } from "vitest";
+import { beforeAll,describe,expect,it,vi } from "vitest";
 vi.mock("@/components/rewards/integrations",()=>import("./rewards-fixture"));
 vi.mock("next/navigation",()=>({useRouter:()=>({push:vi.fn(),refresh:vi.fn()})}));
 import Homepage from "@/app/(public)/page";
 import { FaqAccordion } from "@/components/fx/faq";
 
 describe("public payout policy copy",()=>{
-  const html=renderToStaticMarkup(<Homepage/>);
+  let html: string;
+  beforeAll(async()=>{ html=renderToStaticMarkup(await Homepage()); });
   it("qualifies the ten-cent offer with Revolut",()=>{
     expect(html).toContain("Cash out from just $0.10 with Revolut.");
     expect(html).toContain("Native crypto withdrawals from $0.10");

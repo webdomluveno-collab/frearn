@@ -28,10 +28,10 @@ afterEach(() => {
 });
 
 describe("official community links and local dismissal", () => {
-  it("homepage, shared footer and app shell use only the official new-tab URL", () => {
+  it("homepage, shared footer and app shell use only the official new-tab URL", async () => {
     const html = renderToStaticMarkup(
       <>
-        <HomePage />
+        {await HomePage()}
         <Footer />
         <FxAppShell
           email="fixture@example.invalid"

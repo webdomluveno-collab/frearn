@@ -2838,3 +2838,64 @@ html[data-theme="dark"] .app-shell .dashboard-discovery-copy h2 { color: #f1efea
 html[data-theme="dark"] .app-shell .dashboard-discovery-copy > p { color: #d3cbc3; }
 html[data-theme="dark"] .app-shell .dashboard-discovery-copy > .eyebrow { color: #ffaaa1; }
 html[data-theme="dark"] .app-shell .fractional-rewards { color: #e5e0d9; }
+
+/* Freearn Daily and provider directory. Activity icons are original,
+   not third-party logos; colors identify providers but text carries status. */
+html .app-shell .daily-overview-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 16px;
+}
+html .app-shell .daily-goal-panel { min-width: 0; padding: 21px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+html .app-shell .daily-goal-heading { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+html .app-shell .daily-goal-heading h2 { font-size: clamp(17px, 2vw, 22px); margin: 4px 0 0; }
+html .app-shell .daily-goal-label { background: var(--brand-soft); color: var(--signature-deep); padding: 5px 8px; border: 1px solid var(--line); border-radius: 3px; white-space: nowrap; font-size: 11px; font-weight: 700; }
+html .app-shell .daily-goal-amount { margin: 3px 0 0; line-height: 1.15; font-weight: 650; color: var(--muted); font-size: 18px; }
+html .app-shell .daily-goal-amount strong { font-size: clamp(31px, 4vw, 43px); letter-spacing: -.05em; color: var(--text); font-weight: 780; }
+html .app-shell .daily-goal-meter { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; height: 15px; }
+html .app-shell .daily-goal-meter > span { border-radius: 2px; background: linear-gradient(90deg, var(--signature) var(--filled), var(--line) var(--filled)); }
+html .app-shell .daily-goal-caption { font-size: 13px; font-weight: 650; }
+html .app-shell .daily-goal-choices { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+html .app-shell .daily-goal-choices > span { font-size: 12px; color: var(--muted); }
+html .app-shell .daily-goal-choices > button { border: 1px solid var(--line); border-radius: 3px; min-height: 36px; padding: 6px 12px; background: var(--paper); color: var(--text); font-size: 13px; font-weight: 650; }
+html .app-shell .daily-goal-choices > button[aria-pressed="true"] { border-color: var(--signature); color: var(--signature-deep); background: var(--brand-soft); }
+html .app-shell .daily-goal-note { color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 4px; }
+html[data-theme="dark"] .app-shell .daily-goal-label,
+html[data-theme="dark"] .app-shell .daily-goal-choices > button[aria-pressed="true"] { color: #ffaaa1; }
+
+html .app-shell .provider-tiles-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+html .app-shell .provider-tile { display: flex; flex-direction: column; gap: 8px; height: 100%; width: 100%; min-width: 0; padding: 8px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; text-align: left; text-decoration: none; overflow: hidden; transition: border-color .16s ease; }
+html .app-shell .provider-tile:hover, html .app-shell .provider-tile[aria-selected="true"] { border-color: var(--signature); }
+html .app-shell .provider-tile[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--signature); }
+html .app-shell .provider-tile-mark { min-height: 100px; display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 7px; padding: 9px; text-align: center; font-size: clamp(14px, 2vw, 20px); font-weight: 850; letter-spacing: -.04em; line-height: 1.15; border: 1px solid rgba(255,255,255,.1); border-radius: 3px; }
+html .app-shell .provider-tile-mark > svg { flex: 0 0 auto; }
+html .app-shell .provider-tile-cpx { color: #78e1be; background: linear-gradient(140deg,#13231e,#1b493b); }
+html .app-shell .provider-tile-timewall { color: #9ce3f2; background: linear-gradient(140deg,#17263a,#123947); }
+html .app-shell .provider-tile-oiii { color: #ffc1bf; background: linear-gradient(140deg,#281525,#492838); }
+html .app-shell .provider-tile-offerwallgg { color: #e8cfff; background: linear-gradient(140deg,#261934,#49314c); }
+html .app-shell .provider-tile-moneyrain { color: #ffe0a2; background: linear-gradient(145deg,#2c2417,#4d3a19); }
+html .app-shell .provider-tile-theoremreach { color: #b7d4ff; background: linear-gradient(140deg,#212b3c,#283750); }
+html .app-shell .provider-tile-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 3px 3px 5px; flex: 1; min-width: 0; line-height: 1.35; }
+html .app-shell .provider-tile-copy strong { font-weight: 760; font-size: 14px; }
+html .app-shell .provider-tile-copy small { color: var(--muted); font-size: 12px; }
+html .app-shell .provider-tile-status { font-weight: 650; font-size: 10px; line-height: 1.3; border-radius: 3px; padding: 4px 7px; margin-top: auto; color: #225d38; background: #e5f1e7; }
+html .app-shell .provider-tile-status-paused, html .app-shell .provider-tile-status-unavailable { color: #963a30; background: #f9e7e4; }
+html .app-shell .provider-tile-status-limited, html .app-shell .provider-tile-status-preview { color: #785922; background: #fbf0d7; }
+html[data-theme="dark"] .app-shell .provider-tile { border-radius: 3px; }
+html[data-theme="dark"] .app-shell .provider-tile-status-explore { color: #a7d7b4; background: #14251b; }
+html[data-theme="dark"] .app-shell .provider-tile-status-paused, html[data-theme="dark"] .app-shell .provider-tile-status-unavailable { color: #ffaaa1; background: #2a1412; }
+html[data-theme="dark"] .app-shell .provider-tile-status-limited, html[data-theme="dark"] .app-shell .provider-tile-status-preview { color: #eccd91; background: #2a2112; }
+html .app-shell .provider-all-tab { color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 3px; padding: 9px 14px; min-height: 44px; font-weight: 650; }
+html .app-shell .provider-all-tab[aria-selected="true"] { border-color: var(--signature); }
+html .app-shell .earn-provider-notice { margin-bottom: 12px; padding: 12px 15px; color: var(--text); border-left: 3px solid var(--signature); background: var(--brand-soft); font-size: 13px; }
+html .app-shell .referral-overview-card { margin-top: 20px; padding: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+@media (max-width: 1150px) { html .app-shell .provider-tiles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 780px) {
+  html .app-shell .provider-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  html .app-shell .daily-overview-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html .app-shell .daily-goal-panel { padding: 16px; }
+  html .app-shell .provider-tile-mark { min-height: 82px; flex-direction: column; font-size: 15px; }
+  html .app-shell .provider-tile-mark > svg { width: 24px; height: 24px; }
+  html .app-shell .provider-tile-copy strong { font-size: 13px; }
+  html .app-shell .provider-tile-copy small { font-size: 11px; }
+}

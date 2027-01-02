@@ -60,7 +60,7 @@ describe("EarnProviderTabs TimeWall (live for authenticated users)", () => {
   });
 });
 
-describe("TimewallWall (new-tab launcher)", () => {
+describe("TimewallWall (new-tab default)", () => {
   it("shows a loading state instead of a blank rectangle", () => {
     vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<TimewallWall />);
@@ -95,5 +95,44 @@ describe("TimewallWall (new-tab launcher)", () => {
     expect(link.rel).toContain("noreferrer");
     expect(document.querySelector("iframe")).toBeNull();
     expect(document.body.textContent).not.toMatch(/SECRET|service_role/i);
+  });
+});
+
+describe("TimeWall optional embedded view", () => {
+  it("only mounts the server-minted official URL after explicit choice and keeps the new-tab fallback", async () => {
+    const fetcher = mockFetch();
+    render(<TimewallWall />);
+    expect(await screen.findByRole("link", { name: /open timewall/i })).toHaveAttribute("href", TW_URL);
+    expect(document.querySelector("iframe")).toBeNull();
+    fireEvent.click(screen.getByRole("button", {name: "Show TimeWall here"}));
+    expect(screen.getByTitle("TimeWall offerwall")).toHaveAttribute("src", TW_URL);
+    expect(screen.getByRole("link", {name: /open timewall/i})).toHaveAttribute("target", "_blank");
+    expect(fetcher).toHaveBeenCalledWith("/api/providers/timewall/wall", {credentials: "same-origin"});
+    fireEvent.click(screen.getByRole("button", {name:"Close embedded view"}));
+    expect(screen.queryByTitle("TimeWall offerwall")).toBeNull();
+  });
+  it("rejects unsafe launcher URLs", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ok:true, status:200, json:async () => ({url:"javascript:alert(1)"})})));
+    render(<TimewallWall />);
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByRole("link", {name:/open timewall/i})).not.toBeInTheDocument();
+    expect(document.querySelector("iframe")).toBeNull();
+  });
+  it("never embeds an unverified origin", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ok:true, status:200, json:async () => ({url:"https://another.example/wall"})})));
+    render(<TimewallWall />);
+    expect(await screen.findByRole("link", {name:/open timewall/i})).toBeInTheDocument();
+    expect(screen.queryByRole("button", {name:"Show TimeWall here"})).not.toBeInTheDocument();
+  });
+  it("uses TimeWall as the default fallback while CPX is paused and preserves its direct bookmark", async () => {
+    mockFetch();
+    render(<EarnProviderTabs cpxLive={false} cpxStatus="paused" timewallLive/>);
+    expect(screen.getByRole("tab", {name:"TimeWall"})).toHaveAttribute("aria-selected","true");
+    expect(await screen.findByRole("link", {name:/open timewall/i})).toBeInTheDocument();
+    expect(document.querySelector("iframe")).toBeNull();
+    fireEvent.click(screen.getByRole("tab", {name:"CPX Research"}));
+    expect(window.location.hash).toBe("#surveys");
+    expect(screen.getByRole("button", {name:"Explore TimeWall"})).toBeInTheDocument();
+    expect(document.querySelector("iframe")).toBeNull();
   });
 });

@@ -84,9 +84,13 @@ describe("TheoremReach Earn UI containment", () => {
     expect(tabs).not.toMatch(/theoremreach_(api|secret|placement)/i);
     expect(tabs).not.toMatch(/respondent_entry|createhmac|hash=/i);
     const earn = codeWithoutComments("app/dashboard/earn/page.tsx").toLowerCase();
-    expect(earn).toMatch(/istheoremreachwallenabled/);
+    expect(earn).toMatch(/earnavailability/);
+    const availability = codeWithoutComments("lib/providers/earn-availability.ts").toLowerCase();
+    expect(availability).toMatch(/istheoremreachwallenabledforuser\(user\?\.id/);
     const dash = codeWithoutComments("app/dashboard/page.tsx").toLowerCase();
-    expect(dash).not.toMatch(/theoremreach/);
+    expect(dash).toMatch(/earnavailability/);
+    expect(dash).toMatch(/if\s*\(availability\.theoremreachlive\)/);
+    expect(dash).not.toMatch(/theoremreach_(api|secret|placement)/i);
     const wall = codeWithoutComments("components/theoremreach-wall.tsx");
     expect(wall).toMatch(/\/api\/providers\/theoremreach\/wall/);
     expect(wall).not.toMatch(/THEOREMREACH_(API|SECRET|PLACEMENT)/i);

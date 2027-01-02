@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Flame } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CpxSurveyWall } from "./cpx-survey-wall";
@@ -8,7 +7,9 @@ import { TheoremreachWall } from "./theoremreach-wall";
 import { TimewallWall } from "./timewall-wall";
 import { OfferwallggPreview } from "./offerwallgg-preview";
 import { Badge } from "./fx/primitives";
-import { Icon, type IconName } from "./fx/icon";
+import { Icon } from "./fx/icon";
+import { ProviderTileContent, cpxTileStatus, type ProviderTileKey, type ProviderTileStatus } from "./fx/provider-tile";
+import type { CpxTrafficStatus } from "@/lib/providers/cpx-availability";
 
 type ProviderKey = "all" | "surveys" | "timewall" | "theoremreach" | "offerwallgg" | "moneyrain" | "oiii";
 
@@ -47,55 +48,59 @@ const DIRECTORY_GROUPS: DirectoryGroup[] = [
   { label: "Paid ads", providers: ["moneyrain"] },
 ];
 
-function tabForHash(tabs: EarnTab[], hash: string): ProviderKey {
+function tabForHash(tabs: EarnTab[], hash: string, fallback: ProviderKey): ProviderKey {
   // The old empty AdGem tab is retired. Preserve existing #offers bookmarks.
   if (hash === "#offers") return tabs.some((t) => t.key === "offerwallgg") ? "offerwallgg" : "timewall";
-  return tabs.find((t) => t.hash === hash)?.key ?? "surveys";
+  return tabs.find((t) => t.hash === hash)?.key ?? fallback;
 }
 
 /**
  * Earn provider selector. Accessible tablist (arrow-key navigation, roving
  * tabindex); only the selected provider's panel is mounted (CPX and the
  * admin-only Offerwall.GG preview use iframes; TimeWall opens in a new tab).
- * Defaults to CPX, with a direct route into each activity above the wall.
+ * Defaults to CPX only when traffic is active, otherwise an available alternative.
  * The selection syncs to the URL hash so provider cards elsewhere can
  * deep-link to a tab without full-page navigation.
  *
  * TimeWall is live for all authenticated users: its wall URL is minted
  * server-side per session and opened in a new tab.
  */
-export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false, oiiiPilot = false, oiiiLimited = false }: { cpxLive: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean; oiiiPilot?: boolean; oiiiLimited?: boolean }) {
+export function EarnProviderTabs({ cpxLive, cpxStatus = cpxLive ? "active" : "unconfigured", timewallLive = true, theoremreachLive = false, offerwallggPreview = false, offerwallggLive = false, moneyRainLive = false, moneyRainPending = null, oiiiLive = false, oiiiPilot = false, oiiiLimited = false }: { cpxLive: boolean; cpxStatus?: CpxTrafficStatus; timewallLive?: boolean; theoremreachLive?: boolean; offerwallggPreview?: boolean; offerwallggLive?: boolean; moneyRainLive?: boolean; moneyRainPending?: {count:number;share:string} | null; oiiiLive?: boolean; oiiiPilot?: boolean; oiiiLimited?: boolean }) {
+  // Technical configuration is not proof of traffic. Both signals are required.
+  const cpxTrafficActive = cpxLive && cpxStatus === "active";
+  const fallback: ProviderKey = cpxTrafficActive ? "surveys" : timewallLive ? "timewall" : oiiiLive || oiiiPilot || oiiiLimited ? "oiii" : offerwallggLive ? "offerwallgg" : theoremreachLive ? "theoremreach" : moneyRainLive ? "moneyrain" : "all";
   const oiiiConsent = oiiiPilot || oiiiLimited;
   const oiiiAvailable = oiiiLive || oiiiConsent;
   const oiiiLaunch = oiiiConsent ? "/api/providers/oiii/pilot" : "/api/providers/oiii/wall";
   const [showOiii, setShowOiii] = useState(false);
   const TABS = useMemo(() => [
-    BASE_TABS[0],
+    ...(cpxTrafficActive ? [BASE_TABS[0]] : timewallLive ? [BASE_TABS[1]] : []),
     ...(oiiiAvailable ? [OIII_TAB] : []),
-    ...BASE_TABS.slice(1),
+    ...(cpxTrafficActive || !timewallLive ? [BASE_TABS[1]] : []),
+    ...(!cpxTrafficActive ? [BASE_TABS[0]] : []),
     ...(offerwallggLive ? [OFFERWALLGG_LIVE_TAB] : offerwallggPreview ? [OFFERWALLGG_PREVIEW_TAB] : []),
     ...(moneyRainLive ? [MONEYRAIN_TAB] : []),
     ...(theoremreachLive ? [THEOREMREACH_TAB] : []),
     ALL_TAB,
-  ], [theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive, oiiiAvailable]);
-  const [selected, setSelected] = useState<ProviderKey>("surveys");
+  ], [cpxTrafficActive, timewallLive, theoremreachLive, offerwallggPreview, offerwallggLive, moneyRainLive, oiiiAvailable]);
+  const [selected, setSelected] = useState<ProviderKey>(fallback);
   const [hashReady, setHashReady] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const active = TABS.some((tab) => tab.key === selected) ? selected : "surveys";
+  const active = TABS.some((tab) => tab.key === selected) ? selected : fallback;
 
   // Resolve deep links before mounting a provider; don't initialize CPX on #timewall.
   useEffect(() => {
-    const onHash = () => setSelected(tabForHash(TABS, window.location.hash));
+    const onHash = () => setSelected(tabForHash(TABS, window.location.hash, fallback));
     onHash();
     setHashReady(true);
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
-  }, [TABS]);
+  }, [TABS, fallback]);
 
   function select(key: ProviderKey) {
-    const valid = TABS.some((t) => t.key === key) ? key : "surveys";
+    const valid = TABS.some((t) => t.key === key) ? key : fallback;
     setSelected(valid);
-    const hash = TABS.find((t) => t.key === valid)?.hash ?? "#surveys";
+    const hash = TABS.find((t) => t.key === valid)?.hash ?? "#all";
     if (window.location.hash !== hash) {
       window.history.replaceState(null, "", hash);
     }
@@ -115,13 +120,13 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
     }
   }
 
-  const directory: Record<Exclude<ProviderKey, "all">, { title: string; summary: string; tag: string }> = {
-    surveys: { title: "CPX Research", summary: "Find surveys matched to your profile.", tag: cpxLive ? "Surveys" : "Availability varies" },
-    theoremreach: { title: "TheoremReach", summary: "See surveys available for your profile.", tag: "Surveys" },
-    oiii: { title: "Oiii Surveys", summary: "Browse the Oiii survey wall.", tag: "Surveys" },
-    offerwallgg: { title: offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview", summary: offerwallggLive ? "Browse offers, surveys, games and short ads." : "Admin preview. No rewards.", tag: offerwallggLive ? "Mixed activities" : "Admin only" },
-    timewall: { title: "TimeWall", summary: "Browse games, tasks and other opportunities.", tag: "Mixed activities" },
-    moneyrain: { title: "MoneyRain", summary: "Watch short ads or claim a small hourly reward.", tag: "Paid ads" },
+  const tileStatus: Record<ProviderTileKey, ProviderTileStatus> = {
+    surveys: cpxTileStatus(cpxStatus),
+    timewall: timewallLive ? "explore" : "unavailable",
+    oiii: "limited",
+    offerwallgg: offerwallggLive ? "explore" : "preview",
+    moneyrain: "explore",
+    theoremreach: "explore",
   };
 
   function openProvider(key: Exclude<ProviderKey, "all">) {
@@ -129,50 +134,32 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
     requestAnimationFrame(() => document.getElementById(`earn-panel-${key}`)?.focus());
   }
 
-  const categories: Partial<Record<ProviderKey, { title: string; provider: string; icon: IconName; accent: string }>> = {
-    surveys: { title: "Paid surveys", provider: "CPX Research", icon: "survey", accent: "bg-[#eee9ff] text-[#5236a5]" },
-    oiii: { title: "Oiii Surveys", provider: "More surveys", icon: "survey", accent: "bg-[#fff0df] text-[#ad4019]" },
-    timewall: { title: "Quick tasks", provider: "TimeWall", icon: "clock", accent: "bg-[#ddf3ec] text-[#115f50]" },
-    offerwallgg: { title: "Games & offers", provider: offerwallggLive ? "Offerwall.GG" : "Admin preview · No rewards", icon: "game", accent: "bg-[#ffe9df] text-[#913c21]" },
-    moneyrain: { title: "Paid ads", provider: "MoneyRain", icon: "activity", accent: "bg-[#fff0cd] text-[#775007]" },
-  };
-
   function renderTab(t: EarnTab) {
-    const category = categories[t.key];
     const isActive = active === t.key;
-    const navStyle = "min-w-0 border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
-    const selectionStyle = isActive ? "border-primary ring-1 ring-primary" : "border-current/15 hover:border-primary";
     return (
-      <button
-        key={t.key}
-        type="button"
-        ref={(el) => { tabRefs.current[TABS.indexOf(t)] = el; }}
-        role="tab"
-        id={`earn-tab-${t.key}`}
-        aria-selected={isActive}
-        aria-controls={`earn-panel-${t.key}`}
-        tabIndex={isActive ? 0 : -1}
+      <button key={t.key} type="button" ref={(el) => { tabRefs.current[TABS.indexOf(t)] = el; }}
+        role="tab" id={`earn-tab-${t.key}`} aria-label={t.key === "surveys" ? "CPX Research" : t.label}
+        aria-selected={isActive} aria-controls={`earn-panel-${t.key}`} tabIndex={isActive ? 0 : -1}
         onClick={() => select(t.key)}
-        className={category
-          ? `surface relative flex min-h-[86px] flex-col gap-2 rounded-2xl p-3 md:flex-row md:items-center ${navStyle} ${selectionStyle}`
-          : `surface min-h-[44px] rounded-xl px-3 py-1 text-sm ${navStyle} ${selectionStyle}`}
-      >
-        {category ? <>
-          <span aria-hidden="true" className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${category.accent}`}>{t.key === "oiii" ? <Flame size={19} /> : <Icon name={category.icon} size={19} />}</span>
-          <span className="min-w-0"><strong className="block text-sm leading-tight">{category.title}</strong><small className="muted mt-1 block text-xs">{category.provider}</small></span>
-        </> : t.label}
+        className={t.key === "all" ? "provider-all-tab" : "provider-tile"}>
+        {t.key === "all" ? t.label : <ProviderTileContent provider={t.key} status={tileStatus[t.key]}
+          title={t.key === "offerwallgg" && !offerwallggLive ? "Offerwall.GG Preview" : undefined} />}
       </button>
     );
   }
 
   return (
     <div className="space-y-4">
+      {cpxStatus === "paused" && <div className="earn-provider-notice" role="status">
+        <strong>CPX Research is temporarily paused.</strong>{" "}
+        {timewallLive ? "Try TimeWall or explore other providers in the meantime." : "Check other available providers below."}
+      </div>}
       <div role="tablist" aria-label="Earning opportunities" onKeyDown={onKeyDown} className="space-y-3">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {TABS.filter((tab) => categories[tab.key]).map(renderTab)}
+        <div className="provider-tiles-grid">
+          {TABS.filter((tab) => tab.key !== "all").map(renderTab)}
         </div>
         <div className="flex flex-wrap gap-2">
-          {TABS.filter((tab) => !categories[tab.key]).map(renderTab)}
+          {TABS.filter((tab) => tab.key === "all").map(renderTab)}
         </div>
       </div>
 
@@ -194,16 +181,13 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
               return (
                 <section key={group.label} aria-label={group.label} className="space-y-3">
                   <h3 className="text-base font-semibold">{group.label}</h3>
-                  <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {available.map((key) => {
-                      const option = directory[key];
-                      return <li key={key} className="h-full">
-                        <button type="button" className="surface flex h-full w-full items-start justify-between gap-3 rounded-2xl p-4 text-left hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => openProvider(key)}>
-                          <span className="space-y-2"><Badge>{option.tag}</Badge><strong className="block">{option.title}</strong><span className="muted block text-sm">{option.summary}</span></span>
-                          <span aria-hidden="true"><Icon name="chevron" size={17} /></span>
-                        </button>
-                      </li>;
-                    })}
+                  <ul className="provider-tiles-grid">
+                    {available.map((key) => <li key={key} className="h-full">
+                      <button type="button" className="provider-tile" onClick={() => openProvider(key)}>
+                        <ProviderTileContent provider={key} status={tileStatus[key]}
+                          title={key === "offerwallgg" && !offerwallggLive ? "Offerwall.GG Preview" : undefined} />
+                      </button>
+                    </li>)}
                   </ul>
                 </section>
               );
@@ -224,18 +208,21 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
             <div className={oiiiAvailable ? "grid min-w-0 items-start gap-4 xl:grid-cols-2" : ""}>
               <section aria-label="CPX Research" className={active === "oiii" ? "hidden min-w-0 space-y-3 xl:block" : "min-w-0 space-y-3"}>
                 {oiiiAvailable && <h3 className="text-base font-semibold">CPX Research</h3>}
-            {cpxLive ? (
+            {cpxTrafficActive ? (
               <CpxSurveyWall />
             ) : (
               <div className="surface muted-panel provider-unavailable">
                 <span className="provider-state-symbol" aria-hidden="true"><Icon name="survey" size={30} /></span>
                 <p>
-                  <strong>We&apos;re preparing surveys for your region.</strong>
+                  <strong>{cpxStatus === "paused" ? "CPX Research is temporarily paused." : "CPX Research is not available right now."}</strong>
                 </p>
                 <p className="muted">
-                  Availability varies by country and profile. Complete your{" "}
-                  <Link href="/dashboard/profile" className="text-link">profile</Link> so we can match
-                  you with relevant opportunities as soon as they open.
+                  {cpxStatus === "paused"
+                    ? "This survey provider is temporarily unavailable. Your balance and withdrawals remain available."
+                    : "Survey availability varies by country and profile."}
+                </p>
+                <p>{timewallLive ? <button type="button" className="text-link" onClick={() => openProvider("timewall")}>Explore TimeWall</button>
+                  : <button type="button" className="text-link" onClick={() => select("all")}>See other providers</button>}
                 </p>
               </div>
             )}
@@ -247,10 +234,10 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
                       <Flame aria-hidden="true" size={20} className="shrink-0 text-orange-600 dark:text-orange-400" />
                       <h3 className="text-base font-semibold">Oiii Surveys</h3>
                     </div>
-                    <p className="muted mt-2 text-sm">More surveys to choose from. We review confirmed rewards before adding them to your balance.</p>
+                    <p className="muted mt-2 text-sm">More surveys to choose from. We review confirmed rewards before adding them to your balance.{oiiiLimited ? " Access is currently limited to the first five members who join; check eligibility in the launcher." : oiiiPilot ? " Access is limited to eligible members." : " Survey availability depends on your profile."}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       {!showOiii && <button type="button" className="btn btn-primary" onClick={() => setShowOiii(true)}>Show Oiii surveys</button>}
-                      <a className="text-link inline-flex min-h-[44px] items-center gap-2 text-sm" href={oiiiLaunch} target="_blank" rel="noopener noreferrer">Open in a new tab <Icon name="external" size={16} /></a>
+                      <a className="text-link inline-flex min-h-[44px] items-center gap-2 text-sm" href={oiiiLaunch} target="_blank" rel="noopener noreferrer" aria-label="Open Oiii Surveys">Open in a new tab <Icon name="external" size={16} /></a>
                     </div>
                   </div>
                   {showOiii && <iframe title="Oiii survey wall"
@@ -301,7 +288,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
                 <p>Surveys, tasks, games and more. Availability varies by location and eligibility.</p>
               </div>
             </div>
-            <TimewallWall />
+            {timewallLive ? <TimewallWall /> : <div className="surface muted-panel provider-unavailable"><p><strong>TimeWall is not available right now.</strong></p><button type="button" className="text-link" onClick={() => select("all")}>See other providers</button></div>}
           </section>
         ) : null}
       </div>
@@ -314,23 +301,23 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
         <div className="section-title">
           <div>
             <h2>Where your rewards come from</h2>
-            <p>Live provider status, with the same clear reward details.</p>
+            <p>Provider access varies by account, country and device.</p>
           </div>
-          <Badge>Live status</Badge>
+          <Badge>Provider access</Badge>
         </div>
         <div className="partner-list">
           <button onClick={() => select("surveys")}>
             <span className="partner-monogram">C</span>
             <span>
               <strong>Share your perspective</strong>
-              <span>CPX Research · {cpxLive ? "Available now" : "Preparing for your region"}</span>
+              <span>CPX Research · {cpxTrafficActive ? "Explore" : cpxStatus === "paused" ? "Temporarily paused" : "Unavailable"}</span>
             </span>
             <Icon name="external" size={17} />
           </button>
           {(offerwallggPreview || offerwallggLive) && (
             <button onClick={() => select("offerwallgg")}>
               <span className="partner-monogram">O</span>
-              <span><strong>{offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"}</strong><span>{offerwallggLive ? "Available now" : "Admin-only · No rewards"}</span></span>
+              <span><strong>{offerwallggLive ? "Offerwall.GG" : "Offerwall.GG Preview"}</strong><span>{offerwallggLive ? "Explore opportunities" : "Admin-only · No rewards"}</span></span>
               <Icon name="external" size={17} />
             </button>
           )}
@@ -338,7 +325,7 @@ export function EarnProviderTabs({ cpxLive, theoremreachLive = false, offerwallg
             <span className="partner-monogram">T</span>
             <span>
               <strong>Do tasks and more</strong>
-              <span>TimeWall · Open in a new tab</span>
+              <span>TimeWall · {timewallLive ? "Open in a new tab" : "Unavailable"}</span>
             </span>
             <Icon name="external" size={17} />
           </button>

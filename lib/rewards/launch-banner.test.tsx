@@ -36,13 +36,13 @@ it("uses server clock plus monotonic elapsed time despite a wrong device date", 
   render(
     <LaunchBanner campaign={campaign} onBoundary={boundary} heading="h1" />,
   );
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-    "Earn $5.",
-  );
-  expect(screen.getByText("02")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Weekly Rewards");
+  expect(screen.getByText("Participation is currently closed")).toBeInTheDocument();
+  expect(screen.queryByText("02")).not.toBeInTheDocument();
   clock = 1000;
   act(() => vi.advanceTimersByTime(1000));
-  expect(screen.getByText("01")).toBeInTheDocument();
+  expect(boundary).not.toHaveBeenCalled();
+  expect(screen.getByText("Participation is currently closed")).toBeInTheDocument();
   clock = 2000;
   act(() => vi.advanceTimersByTime(1000));
   expect(boundary).toHaveBeenCalledTimes(1);
@@ -79,7 +79,7 @@ it("switches the countdown target to Monday for an active weekend and discloses 
   );
 });
 
-it("updates the visible weekend to $10 weekly copy at Monday even before a refresh completes", () => {
+it("does not promise a new $10 milestone at Monday without a confirmed refresh", () => {
   let clock = 0;
   vi.spyOn(performance, "now").mockImplementation(() => clock);
   const boundary = vi.fn();
@@ -96,10 +96,11 @@ it("updates the visible weekend to $10 weekly copy at Monday even before a refre
   expect(screen.getByRole("heading")).toHaveTextContent("Earn $5.");
   clock = 1000;
   act(() => vi.advanceTimersByTime(1000));
-  expect(screen.getByRole("heading")).toHaveTextContent("Earn $10.");
+  expect(screen.getByRole("heading")).toHaveTextContent("Weekly Rewards");
+  expect(screen.queryByText("Earn $10.")).not.toBeInTheDocument();
   expect(screen.queryByText(/Starts Friday/)).not.toBeInTheDocument();
   expect(
-    screen.getByText("Participation is currently unavailable"),
+    screen.getByText("Participation is currently closed"),
   ).toBeInTheDocument();
   expect(boundary).toHaveBeenCalledTimes(1);
 });

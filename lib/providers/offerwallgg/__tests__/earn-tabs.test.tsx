@@ -17,10 +17,10 @@ describe("Offerwall.GG admin preview gate", () => {
     expect(document.querySelector("iframe")).toBeNull();
   });
 
-  it("places the Offerwall.GG preview immediately after CPX for admins", () => {
+  it("shows the Offerwall.GG preview for admins while prioritizing TimeWall if CPX is unavailable", () => {
     render(<EarnProviderTabs cpxLive={false} offerwallggPreview />);
     expect(screen.getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual([
-      "Surveys", "Offerwall.GG Preview", "TimeWall",
+      "TimeWall", "CPX Research", "Offerwall.GG Preview", "All opportunities",
     ]);
     expect(screen.queryByRole("tab", { name: "Offers & Games" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("button").filter((b) => b.closest(".partner-list")).map((b) => b.textContent)).toEqual(
@@ -71,10 +71,13 @@ describe("Offerwall.GG public live UI", () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ url, previewOnly: false }) })));
     render(<EarnProviderTabs cpxLive={false} offerwallggLive />);
     expect(screen.getAllByRole("tab").map((x) => x.getAttribute("aria-label"))).toEqual([
-      "Surveys", "Offerwall.GG", "TimeWall",
+      "TimeWall", "CPX Research", "Offerwall.GG", "All opportunities",
     ]);
     fireEvent.click(screen.getByRole("tab", { name: "Offerwall.GG" }));
-    expect(await screen.findByTitle("Offerwall.GG — offers and surveys")).toHaveAttribute("src",url);
+    const fallback = await screen.findByRole("link", {name: "Open Offerwall.GG in a new tab"});
+    expect(fallback).toHaveAttribute("href", "/api/providers/offerwallgg/wall?open=1");
+    expect(fallback).toHaveAttribute("target", "_blank");
+    expect(document.querySelector("iframe")).toBeNull();
     expect(screen.queryByText(/rewards disabled/i)).not.toBeInTheDocument();
   });
 });

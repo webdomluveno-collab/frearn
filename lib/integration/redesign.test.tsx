@@ -29,8 +29,8 @@ function capture(name: string, html: string) {
 }
 
 describe("redesign preserves public and account boundaries", () => {
-  it("every landing fragment resolves and every earning category leads to the protected marketplace", () => {
-    const html = renderToStaticMarkup(<HomePage />);
+  it("every landing fragment resolves and every earning category leads to the protected marketplace", async () => {
+    const html = renderToStaticMarkup(await HomePage());
     const document = new DOMParser().parseFromString(html, "text/html");
     for (const link of document.querySelectorAll<HTMLAnchorElement>(
       'a[href^="#"]',

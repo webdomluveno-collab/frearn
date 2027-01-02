@@ -2,31 +2,54 @@ import { getMyFractionalRewards } from "@/lib/db/fractional-wallet";
 import { RewardsDashboardPreview } from "@/components/rewards/integrations";
 import { CommunityInvitation } from "@/components/community-invitation";
 import Link from "next/link";
-import Image from "next/image";
 import { BalanceOverview } from "@/components/fx/balance-overview";
-import { ActivityScene } from "@/components/fx/activity-scene";
 import { getSessionUser } from "@/lib/auth/server";
 import { getMyLedger } from "@/lib/db/wallet";
 import { summarizeLedger } from "@/lib/wallet/ledger";
 import { centsToUsd } from "@/lib/money";
 import { PAYOUT_RULES } from "@/lib/withdrawals";
 import { displayName, toFxTransaction, weekBuckets } from "@/lib/fx";
-import { getSurveyWall } from "@/lib/providers";
-import { ButtonLink } from "@/components/fx/primitives";
+import { headers } from "next/headers";
+import { createHash } from "node:crypto";
+import { getMyDailyEarnings } from "@/lib/db/daily-earnings";
+import { DailyGoal } from "@/components/fx/daily-goal";
+import { WelcomeGuide } from "@/components/fx/welcome-guide";
+import { earnAvailability } from "@/lib/providers/earn-availability";
+import { cpxTileStatus, ProviderTileContent, type ProviderTileKey, type ProviderTileStatus } from "@/components/fx/provider-tile";
+import { isReferralAttributionEnabled } from "@/lib/referrals/server";
 import { Icon } from "@/components/fx/icon";
 import { TallyMark } from "@/components/fx/tally";
 import { TransactionList } from "@/components/fx/transactions";
 
 export default async function DashboardOverview() {
   const user = await getSessionUser();
-  const [txns, fractionalRewards] = await Promise.all([getMyLedger(user?.id ?? null), getMyFractionalRewards(user)]);
+  const now = new Date();
+  const [txns, fractionalRewards, earnedToday] = await Promise.all([
+    getMyLedger(user?.id ?? null), getMyFractionalRewards(user), getMyDailyEarnings(user, now),
+  ]);
   const s = summarizeLedger(txns);
   const name = displayName(user?.email);
   const fresh = txns.length === 0;
-  const week = weekBuckets(txns);
+  const week = weekBuckets(txns, now);
   const weekTotal = week.reduce((sum, b) => sum + b.cents, 0);
   const weekMax = Math.max(1, ...week.map((b) => b.cents));
-  const cpxLive = getSurveyWall("cpx")?.isConfigured() ?? false;
+  const referralEnabled = await isReferralAttributionEnabled();
+  const availability = earnAvailability(user, (await headers()).get("host"));
+  const goalPreferenceKey = `freearn:daily-target:v1:${createHash("sha256").update(user?.id ?? "").digest("hex").slice(0, 24)}`;
+  const providers: Array<{ key: ProviderTileKey; href: string; status: ProviderTileStatus; title?: string }> = [
+    { key: "timewall", href: "#timewall", status: availability.timewallLive ? "explore" : "unavailable" },
+    { key: "surveys", href: "#surveys", status: cpxTileStatus(availability.cpxStatus) },
+  ];
+  if (availability.cpxStatus === "active") providers.reverse();
+  if (availability.oiiiLive || availability.oiiiLimited || availability.oiiiPilot) {
+    providers.splice(1, 0, { key: "oiii", href: "#oiii", status: "limited" });
+  }
+  if (availability.offerwallggLive || availability.offerwallggPreview) providers.push({
+    key: "offerwallgg", href: "#offerwallgg", status: availability.offerwallggLive ? "explore" : "preview",
+    title: availability.offerwallggLive ? undefined : "Offerwall.GG Preview",
+  });
+  if (availability.moneyRainLive) providers.push({ key: "moneyrain", href: "#paid-ads", status: "explore" });
+  if (availability.theoremreachLive) providers.push({ key: "theoremreach", href: "#theoremreach", status: "explore" });
 
   return (
     <>
@@ -47,40 +70,14 @@ export default async function DashboardOverview() {
         </span>
       </div>
       <RewardsDashboardPreview />
-      <section className="dashboard-feature" data-reveal>
-        <div className="dashboard-discovery">
-          <div className="dashboard-discovery-copy">
-            <span className="eyebrow">
-              A LITTLE CURIOSITY. A NEW POSSIBILITY.
-            </span>
-            <h2>
-              FIND YOUR
-              <br />
-              NEXT THING.
-            </h2>
-            <p>
-              Survey, game or task? There’s more than one way to make your spare
-              time yours.
-            </p>
-            <ButtonLink href="/dashboard/earn">
-              Explore Earn <Icon name="external" size={17} />
-            </ButtonLink>
-          </div>
-          <Image
-            src="/brand/discovery-world-small.webp"
-            alt=""
-            width={620}
-            height={620}
-            sizes="(max-width: 600px) 70vw, 35vw"
-            className="dashboard-world"
-          />
-        </div>
+      <section className="dashboard-feature daily-overview-grid" data-reveal>
         <BalanceOverview
           availableCents={s.availableCents}
           pendingCents={s.pendingCents}
           lifetimeCents={s.lifetimeCents}
           fractionalRewards={fractionalRewards}
         />
+        <DailyGoal earnedCents={earnedToday} preferenceKey={goalPreferenceKey} />
       </section>
       <div className="payout-reminder">
         <span className="reminder-icon">
@@ -99,6 +96,7 @@ export default async function DashboardOverview() {
           See wallet &amp; history <Icon name="external" size={16} />
         </Link>
       </div>
+      {user && fresh && <WelcomeGuide preferenceKey={goalPreferenceKey.replace("daily-target", "welcome-guide")} />}
       <section className="opportunity-section" data-reveal>
         <div className="section-title">
           <div>
@@ -109,35 +107,19 @@ export default async function DashboardOverview() {
             Open Earn
           </Link>
         </div>
-        <div className="provider-shelf">
-          <Link
-            href="/dashboard/earn#surveys"
-            className="provider-card"
-            aria-label={`Surveys, ${cpxLive ? "available now" : "preparing for your region"}`}
-          >
-            <ActivityScene kind="surveys" />
-            <div>
-              <h3>Surveys</h3>
-              <span>
-                {cpxLive ? "Available now" : "Preparing for your region"}
-              </span>
-            </div>
-            <Icon name="chevron" size={18} />
-          </Link>
-          <Link
-            href="/dashboard/earn#timewall"
-            className="provider-card"
-            aria-label="TimeWall tasks and surveys"
-          >
-            <ActivityScene kind="games" />
-            <div>
-              <h3>TimeWall</h3>
-              <span>Surveys, games &amp; tasks</span>
-            </div>
-            <Icon name="chevron" size={18} />
-          </Link>
+        {availability.cpxStatus === "paused" && <p className="earn-provider-notice">
+          CPX Research is temporarily paused. {availability.timewallLive ? "Explore TimeWall or another available provider in the meantime." : "Check other available providers in Earn."}
+        </p>}
+        <div className="provider-tiles-grid">
+          {providers.map(provider => <Link key={provider.key} href={`/dashboard/earn${provider.href}`} className="provider-tile">
+            <ProviderTileContent provider={provider.key} status={provider.status} title={provider.title} />
+          </Link>)}
         </div>
       </section>
+      {referralEnabled && <section className="surface referral-overview-card">
+        <div><span className="eyebrow">GROW TOGETHER</span><h2>Invite friends</h2><p className="muted">View your invitation status and planned milestone rules.</p></div>
+        <Link href="/dashboard/referrals" className="text-link">My referrals <Icon name="external" size={16} /></Link>
+      </section>}
       <CommunityInvitation />
       <div className="overview-bottom" data-reveal>
         <section className="surface recent-panel">

@@ -19,7 +19,7 @@ export default function PrivacyPage() {
         <SectionHeading
           eyebrow="YOUR DATA, EXPLAINED"
           title="Privacy Policy"
-          description="Last updated: 2026-01-01 · Placeholder — pending legal review."
+          description="Last updated: 2027-01-02 · Placeholder — pending legal review."
         />
         <div className="surface">
           <section><h2>1. Information we collect</h2>
@@ -28,6 +28,7 @@ export default function PrivacyPage() {
               <li><strong>Profile / demographic information:</strong> e.g. age range, gender (including prefer-not-to-say), employment, education, household size — only what is needed for opportunity matching.</li>
               <li><strong>Device / security information:</strong> IP-derived country, login history, basic abuse-prevention signals. Our authentication forms may use hCaptcha for bot protection; verification tokens are checked by our authentication service.</li>
               <li><strong>Survey / task interaction information:</strong> opportunities viewed, started, completed, and provider event references.</li>
+              <li><strong>Referral information (if activated):</strong> an invitation code, the linked referring and newly registered account identifiers, and attribution time. The referrer may see aggregate registration progress, not the referred member’s email, profile, withdrawal information or individual transaction details.</li>
               <li><strong>Payment / withdrawal information:</strong> requested amounts, methods, destinations, and payout status.</li>
             </ul>
           </section>
@@ -36,6 +37,7 @@ export default function PrivacyPage() {
           </section>
           <section><h2>3. Use of information</h2>
             <p>We use information to operate accounts, match opportunities, credit rewards, prevent fraud, and comply with legal obligations.</p>
+            <p>When we display community payout examples, we use selected amounts of withdrawal requests marked paid from multiple members and delay their publication. We do not publish account identifiers, names, payment destinations, payment methods or exact payment times with those examples.</p>
           </section>
           <section><h2>4. Retention & rights</h2>
             <p>You may request access, correction, or deletion of your data via {siteConfig.supportEmail}. Some records (e.g. ledger and fraud-prevention logs) may be retained as required for accounting, security, and legal compliance.</p>
